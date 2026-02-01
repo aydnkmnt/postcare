@@ -10,7 +10,11 @@ CREATE TABLE IF NOT EXISTS clinics (
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
   email TEXT NOT NULL,
   clinic_name TEXT NOT NULL,
+  phone TEXT,
+  plan TEXT DEFAULT 'starter', -- starter, professional, enterprise
+  status TEXT DEFAULT 'active', -- active, expired, suspended
   credits INTEGER DEFAULT 50,
+  last_active_at TIMESTAMPTZ DEFAULT NOW(),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -69,6 +73,29 @@ CREATE TABLE IF NOT EXISTS transactions (
 
 -- Create index for clinic transactions
 CREATE INDEX IF NOT EXISTS idx_transactions_clinic_id ON transactions(clinic_id);
+
+-- 5. CLINIC APPLICATIONS TABLE
+-- Stores interest form submissions for manual validation
+CREATE TABLE IF NOT EXISTS clinic_applications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  clinic_name TEXT NOT NULL,
+  contact_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  website TEXT NOT NULL,
+  social_media TEXT,
+  patients_per_month TEXT NOT NULL,
+  selected_package TEXT NOT NULL,
+  status TEXT DEFAULT 'pending', -- pending, approved, rejected
+  notes TEXT, -- admin notes
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ,
+  reviewed_by UUID REFERENCES auth.users(id)
+);
+
+-- Create index for applications
+CREATE INDEX IF NOT EXISTS idx_applications_status ON clinic_applications(status);
+CREATE INDEX IF NOT EXISTS idx_applications_created_at ON clinic_applications(created_at DESC);
 
 -- ============================================
 -- ROW LEVEL SECURITY (RLS) POLICIES

@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   title: 'Postcare - Post-Care Instructions Platform for Clinics',
   description: 'Send professional post-care instructions to patients. End WhatsApp chaos. Create a link in 30 seconds, send it, track views.',
   keywords: ['aesthetic clinic', 'patient instructions', 'post-care', 'botox', 'filler', 'rhinoplasty', 'aftercare'],
-    generator: 'v0.app'
 }
 
 export const viewport: Viewport = {

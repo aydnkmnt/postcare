@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import {
   Heart,
   LayoutDashboard,
@@ -14,7 +14,6 @@ import {
   Plus,
   Bell,
   ChevronDown,
-  Loader2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,9 +38,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { createClient } from "@/lib/supabase/client";
-import { Clinic } from "@/lib/database.types";
 
 const navItems = [
   { href: "/clinic", label: "Dashboard", icon: LayoutDashboard },
@@ -56,59 +54,6 @@ export default function ClinicLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [clinic, setClinic] = useState<Clinic | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchClinic() {
-      const supabase = createClient();
-
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      const { data: clinicData } = await supabase
-        .from("clinics")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
-
-      if (clinicData) {
-        setClinic(clinicData);
-      }
-      setIsLoading(false);
-    }
-
-    fetchClinic();
-  }, [router]);
-
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="size-8 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   return (
     <SidebarProvider>
@@ -164,15 +109,15 @@ export default function ClinicLayout({
             <div className="flex items-center gap-3">
               <Avatar className="size-8">
                 <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                  {clinic ? getInitials(clinic.clinic_name) : "..."}
+                  BC
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-foreground">
-                  {clinic?.clinic_name || "Loading..."}
+                  Beauty Clinic
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {clinic?.credits ?? 0} credits left
+                  42 credits left
                 </span>
               </div>
             </div>
@@ -186,13 +131,15 @@ export default function ClinicLayout({
                 <DropdownMenuItem asChild>
                   <Link href="/clinic/settings">Settings</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/pricing">Buy Credits</Link>
-                </DropdownMenuItem>
+                <DropdownMenuItem>Buy Credits</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-destructive"
-                  onClick={handleLogout}
+                  className="text-destructive cursor-pointer"
+                  onClick={async () => {
+                    const supabase = createClient();
+                    await supabase.auth.signOut();
+                    window.location.href = "/login";
+                  }}
                 >
                   <LogOut className="size-4 mr-2" />
                   Log Out
@@ -212,10 +159,13 @@ export default function ClinicLayout({
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="size-5" />
+              <Badge className="absolute -top-1 -right-1 size-5 p-0 flex items-center justify-center text-[10px]">
+                2
+              </Badge>
             </Button>
             <Avatar className="size-8 md:hidden">
               <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                {clinic ? getInitials(clinic.clinic_name) : "..."}
+                BC
               </AvatarFallback>
             </Avatar>
           </div>

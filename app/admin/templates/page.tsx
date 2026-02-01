@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Search,
   Plus,
@@ -10,13 +11,8 @@ import {
   Edit,
   Trash2,
   Copy,
-  Syringe,
-  Droplets,
-  Sparkles,
-  Scissors,
-  Sun,
-  Heart,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,154 +40,60 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatDistanceToNow } from "date-fns";
 
-const templates = [
-  {
-    id: "1",
-    name: "Botox - Forehead & Frown Lines",
-    category: "Injectable",
-    icon: Syringe,
-    instructions: 12,
-    usageCount: 1245,
-    status: "active",
-    createdAt: "Oct 15, 2025",
-    updatedAt: "Jan 20, 2026",
-  },
-  {
-    id: "2",
-    name: "Botox - Crow's Feet",
-    category: "Injectable",
-    icon: Syringe,
-    instructions: 10,
-    usageCount: 892,
-    status: "active",
-    createdAt: "Oct 15, 2025",
-    updatedAt: "Jan 18, 2026",
-  },
-  {
-    id: "3",
-    name: "Dermal Filler - Lips",
-    category: "Injectable",
-    icon: Droplets,
-    instructions: 11,
-    usageCount: 1567,
-    status: "active",
-    createdAt: "Oct 18, 2025",
-    updatedAt: "Jan 22, 2026",
-  },
-  {
-    id: "4",
-    name: "Dermal Filler - Cheeks",
-    category: "Injectable",
-    icon: Droplets,
-    instructions: 10,
-    usageCount: 734,
-    status: "active",
-    createdAt: "Oct 18, 2025",
-    updatedAt: "Dec 10, 2025",
-  },
-  {
-    id: "5",
-    name: "Dermal Filler - Jawline",
-    category: "Injectable",
-    icon: Droplets,
-    instructions: 10,
-    usageCount: 456,
-    status: "active",
-    createdAt: "Nov 5, 2025",
-    updatedAt: "Jan 5, 2026",
-  },
-  {
-    id: "6",
-    name: "Chemical Peel - Light",
-    category: "Skin Treatment",
-    icon: Sparkles,
-    instructions: 8,
-    usageCount: 623,
-    status: "active",
-    createdAt: "Oct 20, 2025",
-    updatedAt: "Jan 15, 2026",
-  },
-  {
-    id: "7",
-    name: "Chemical Peel - Medium",
-    category: "Skin Treatment",
-    icon: Sparkles,
-    instructions: 11,
-    usageCount: 412,
-    status: "active",
-    createdAt: "Oct 20, 2025",
-    updatedAt: "Jan 12, 2026",
-  },
-  {
-    id: "8",
-    name: "Chemical Peel - Deep",
-    category: "Skin Treatment",
-    icon: Sparkles,
-    instructions: 15,
-    usageCount: 189,
-    status: "draft",
-    createdAt: "Jan 10, 2026",
-    updatedAt: "Jan 28, 2026",
-  },
-  {
-    id: "9",
-    name: "Rhinoplasty - Post-Op",
-    category: "Surgery",
-    icon: Scissors,
-    instructions: 18,
-    usageCount: 567,
-    status: "active",
-    createdAt: "Nov 1, 2025",
-    updatedAt: "Jan 25, 2026",
-  },
-  {
-    id: "10",
-    name: "Blepharoplasty - Post-Op",
-    category: "Surgery",
-    icon: Scissors,
-    instructions: 16,
-    usageCount: 234,
-    status: "active",
-    createdAt: "Nov 8, 2025",
-    updatedAt: "Dec 20, 2025",
-  },
-  {
-    id: "11",
-    name: "Laser Hair Removal",
-    category: "Laser",
-    icon: Sun,
-    instructions: 7,
-    usageCount: 1890,
-    status: "active",
-    createdAt: "Oct 25, 2025",
-    updatedAt: "Jan 10, 2026",
-  },
-  {
-    id: "12",
-    name: "Microneedling",
-    category: "Skin Treatment",
-    icon: Heart,
-    instructions: 9,
-    usageCount: 756,
-    status: "active",
-    createdAt: "Nov 12, 2025",
-    updatedAt: "Jan 8, 2026",
-  },
-];
+interface Template {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  duration_days: number;
+  is_active: boolean;
+  created_at: string;
+  usage_count?: number;
+}
 
-const categories = [
-  "All",
-  "Injectable",
-  "Skin Treatment",
-  "Surgery",
-  "Laser",
-];
+interface TemplatesData {
+  templates: Template[];
+  categories: string[];
+  totalUsage: number;
+}
 
 export default function AdminTemplatesPage() {
+  const [data, setData] = useState<TemplatesData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("all");
+
+  useEffect(() => {
+    async function fetchTemplates() {
+      try {
+        const response = await fetch("/api/admin/templates");
+        if (response.ok) {
+          const result = await response.json();
+          setData(result);
+        }
+      } catch (error) {
+        console.error("Failed to fetch templates:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchTemplates();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="p-4 lg:p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const templates = data?.templates || [];
+  const categories = ["All", ...(data?.categories || [])];
 
   const filteredTemplates = templates.filter((template) => {
     const matchesSearch = template.name
@@ -200,11 +102,13 @@ export default function AdminTemplatesPage() {
     const matchesCategory =
       categoryFilter === "All" || template.category === categoryFilter;
     const matchesStatus =
-      statusFilter === "all" || template.status === statusFilter;
+      statusFilter === "all" ||
+      (statusFilter === "active" && template.is_active) ||
+      (statusFilter === "draft" && !template.is_active);
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
-  const totalUsage = templates.reduce((acc, t) => acc + t.usageCount, 0);
+  const totalUsage = data?.totalUsage || 0;
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
@@ -216,9 +120,11 @@ export default function AdminTemplatesPage() {
             Manage post-care instruction templates
           </p>
         </div>
-        <Button>
-          <Plus className="size-4 mr-2" />
-          Create Template
+        <Button asChild>
+          <Link href="/admin/templates/new">
+            <Plus className="size-4 mr-2" />
+            Create Template
+          </Link>
         </Button>
       </div>
 
@@ -244,7 +150,7 @@ export default function AdminTemplatesPage() {
             </div>
             <div>
               <p className="text-2xl font-semibold text-foreground">
-                {templates.filter((t) => t.status === "active").length}
+                {templates.filter((t) => t.is_active).length}
               </p>
               <p className="text-sm text-muted-foreground">Active</p>
             </div>
@@ -303,87 +209,105 @@ export default function AdminTemplatesPage() {
       {/* Table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-6">Template</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Instructions</TableHead>
-                <TableHead>Usage</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last Updated</TableHead>
-                <TableHead className="pr-6 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredTemplates.map((template) => (
-                <TableRow key={template.id}>
-                  <TableCell className="pl-6">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
-                        <template.icon className="size-4 text-primary" />
-                      </div>
-                      <span className="font-medium">{template.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{template.category}</Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {template.instructions} steps
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {template.usageCount.toLocaleString()}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        template.status === "active" ? "default" : "outline"
-                      }
-                      className={
-                        template.status === "active"
-                          ? "bg-accent/10 text-accent border-accent/20"
-                          : ""
-                      }
-                    >
-                      {template.status === "active" ? "Active" : "Draft"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    {template.updatedAt}
-                  </TableCell>
-                  <TableCell className="pr-6 text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8">
-                          <MoreHorizontal className="size-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Eye className="size-4 mr-2" />
-                          Preview
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Edit className="size-4 mr-2" />
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Copy className="size-4 mr-2" />
-                          Duplicate
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive">
-                          <Trash2 className="size-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          {filteredTemplates.length === 0 ? (
+            <div className="p-8 text-center">
+              <FileText className="size-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="font-medium text-foreground mb-1">
+                {templates.length === 0 ? "No templates yet" : "No templates found"}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {templates.length === 0
+                  ? "Create your first template to get started."
+                  : "Try adjusting your search or filters."}
+              </p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-6">Template</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Duration</TableHead>
+                  <TableHead>Usage</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="pr-6 text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredTemplates.map((template) => (
+                  <TableRow key={template.id}>
+                    <TableCell className="pl-6">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+                          <FileText className="size-4 text-primary" />
+                        </div>
+                        <span className="font-medium">{template.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">{template.category}</Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {template.duration_days} days
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {(template.usage_count || 0).toLocaleString()}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={template.is_active ? "default" : "outline"}
+                        className={
+                          template.is_active
+                            ? "bg-accent/10 text-accent border-accent/20"
+                            : ""
+                        }
+                      >
+                        {template.is_active ? "Active" : "Draft"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {formatDistanceToNow(new Date(template.created_at), {
+                        addSuffix: true,
+                      })}
+                    </TableCell>
+                    <TableCell className="pr-6 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-8">
+                            <MoreHorizontal className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/clinic/templates/${template.id}`}>
+                              <Eye className="size-4 mr-2" />
+                              Preview
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/admin/templates/${template.id}/edit`}>
+                              <Edit className="size-4 mr-2" />
+                              Edit
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem>
+                            <Copy className="size-4 mr-2" />
+                            Duplicate
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive">
+                            <Trash2 className="size-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>

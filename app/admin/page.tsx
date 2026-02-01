@@ -5,13 +5,12 @@ import Link from "next/link";
 import {
   Building2,
   Send,
+  DollarSign,
   Eye,
-  TrendingUp,
   ArrowRight,
-  ArrowUpRight,
   CreditCard,
   Loader2,
-  FileText,
+  Users,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,32 +23,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 
 interface AdminStats {
-  stats: {
-    totalClinics: number;
-    totalLinks: number;
-    totalViews: number;
-    viewRate: string;
-    totalTemplates: number;
-    avgLinksPerClinic: string;
-  };
+  totalClinics: number;
+  totalLinks: number;
+  monthlyRevenue: number;
+  viewRate: number;
   recentClinics: Array<{
     id: string;
-    name: string;
+    clinic_name: string;
     email: string;
+    plan: string;
     credits: number;
-    linksCount: number;
-    joinedAt: string;
+    status: string;
+    created_at: string;
+    link_count?: number;
   }>;
   recentTransactions: Array<{
     id: string;
     amount: number;
     credits_purchased: number;
-    status: string;
     created_at: string;
-    clinics: { clinic_name: string };
+    clinic?: {
+      clinic_name: string;
+    };
   }>;
 }
 
@@ -83,40 +81,48 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!data) {
-    return (
-      <div className="p-4 lg:p-6">
-        <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">Failed to load statistics</p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  const platformStats = [
+  const stats = [
     {
       label: "Total Clinics",
-      value: data.stats.totalClinics.toString(),
+      value: data?.totalClinics || 0,
       icon: Building2,
     },
     {
       label: "Links Generated",
-      value: data.stats.totalLinks.toLocaleString(),
+      value: data?.totalLinks || 0,
       icon: Send,
     },
     {
-      label: "Total Views",
-      value: data.stats.totalViews.toLocaleString(),
-      icon: Eye,
+      label: "Monthly Revenue",
+      value: `$${(data?.monthlyRevenue || 0).toLocaleString()}`,
+      icon: DollarSign,
     },
     {
       label: "View Rate",
-      value: data.stats.viewRate,
-      icon: TrendingUp,
+      value: `${(data?.viewRate || 0).toFixed(1)}%`,
+      icon: Eye,
     },
   ];
+
+  const recentClinics = data?.recentClinics || [];
+  const recentTransactions = data?.recentTransactions || [];
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "active":
+        return (
+          <Badge className="bg-accent/10 text-accent border-accent/20">
+            Active
+          </Badge>
+        );
+      case "expired":
+        return <Badge variant="outline">Expired</Badge>;
+      case "suspended":
+        return <Badge variant="destructive">Suspended</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
@@ -125,31 +131,24 @@ export default function AdminDashboard() {
         <h1 className="text-2xl font-semibold text-foreground">
           Admin Dashboard
         </h1>
-        <p className="text-muted-foreground">
-          Platform overview and management
-        </p>
+        <p className="text-muted-foreground">Platform overview and management</p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {platformStats.map((stat) => (
+        {stats.map((stat) => (
           <Card key={stat.label}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
                   <stat.icon className="size-5 text-foreground" />
                 </div>
-                <Badge
-                  variant="secondary"
-                  className="bg-accent/10 text-accent border-0"
-                >
-                  <ArrowUpRight className="size-3 mr-0.5" />
-                  Live
-                </Badge>
               </div>
               <div className="mt-3">
                 <p className="text-2xl font-semibold text-foreground">
-                  {stat.value}
+                  {typeof stat.value === "number"
+                    ? stat.value.toLocaleString()
+                    : stat.value}
                 </p>
                 <p className="text-sm text-muted-foreground">{stat.label}</p>
               </div>
@@ -159,141 +158,122 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Clinics Table */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base font-medium">
+        {/* Recent Clinics */}
+        <div className="lg:col-span-2 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-foreground">
               Recent Clinics
-            </CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/admin/clinics">
+            </h2>
+            <Link href="/admin/clinics">
+              <Button variant="ghost" size="sm">
                 View All
-                <ArrowRight className="size-4 ml-1" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            {data.recentClinics.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">
-                No clinics registered yet
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="pl-6">Clinic</TableHead>
-                    <TableHead>Links</TableHead>
-                    <TableHead>Credits</TableHead>
-                    <TableHead className="pr-6">Joined</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.recentClinics.map((clinic) => (
-                    <TableRow key={clinic.id}>
-                      <TableCell className="pl-6">
-                        <div>
-                          <p className="font-medium">{clinic.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {clinic.email}
-                          </p>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {clinic.linksCount}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{clinic.credits}</Badge>
-                      </TableCell>
-                      <TableCell className="pr-6 text-muted-foreground">
-                        {formatDistanceToNow(new Date(clinic.joinedAt), { addSuffix: true })}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Right Column */}
-        <div className="space-y-6">
-          {/* Quick Stats */}
+                <ArrowRight className="ml-1 size-4" />
+              </Button>
+            </Link>
+          </div>
           <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base font-medium">
-                Quick Stats
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-sm">
-                  Total Clinics
-                </span>
-                <span className="font-medium">{data.stats.totalClinics}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-sm">
-                  Templates Available
-                </span>
-                <span className="font-medium">{data.stats.totalTemplates}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-sm">
-                  Total Page Views
-                </span>
-                <span className="font-medium">{data.stats.totalViews.toLocaleString()}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-sm">
-                  Avg Links/Clinic
-                </span>
-                <span className="font-medium">{data.stats.avgLinksPerClinic}</span>
-              </div>
+            <CardContent className="p-0">
+              {recentClinics.length === 0 ? (
+                <div className="p-8 text-center">
+                  <Users className="size-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="font-medium text-foreground mb-1">
+                    No clinics yet
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Clinics will appear here when they register.
+                  </p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="pl-6">Clinic</TableHead>
+                      <TableHead>Plan</TableHead>
+                      <TableHead>Links</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="pr-6">Joined</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentClinics.slice(0, 5).map((clinic) => (
+                      <TableRow key={clinic.id}>
+                        <TableCell className="pl-6">
+                          <div>
+                            <p className="font-medium">{clinic.clinic_name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {clinic.email}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="capitalize">
+                            {clinic.plan || "starter"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {clinic.link_count || 0}
+                        </TableCell>
+                        <TableCell>{getStatusBadge(clinic.status || "active")}</TableCell>
+                        <TableCell className="pr-6 text-muted-foreground text-sm">
+                          {format(new Date(clinic.created_at), "MMM d, yyyy")}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
+        </div>
 
-          {/* Recent Transactions */}
+        {/* Recent Transactions */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+              <CreditCard className="size-4" />
+              Recent Transactions
+            </h2>
+          </div>
           <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base font-medium flex items-center gap-2">
-                <CreditCard className="size-4" />
-                Recent Transactions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {data.recentTransactions.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No transactions yet
-                </p>
+            <CardContent className="p-4">
+              {recentTransactions.length === 0 ? (
+                <div className="py-8 text-center">
+                  <CreditCard className="size-10 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">
+                    No transactions yet
+                  </p>
+                </div>
               ) : (
-                <div className="space-y-3">
-                  {data.recentTransactions.map((tx) => (
+                <div className="space-y-4">
+                  {recentTransactions.slice(0, 5).map((tx) => (
                     <div
                       key={tx.id}
                       className="flex items-center justify-between py-2 border-b border-border last:border-0"
                     >
                       <div>
-                        <p className="font-medium text-sm">{tx.clinics?.clinic_name || 'Unknown'}</p>
+                        <p className="font-medium text-sm">
+                          {tx.clinic?.clinic_name || "Unknown"}
+                        </p>
                         <p className="text-xs text-muted-foreground">
-                          {tx.credits_purchased} credits
+                          {tx.credits_purchased} credits •{" "}
+                          {formatDistanceToNow(new Date(tx.created_at), {
+                            addSuffix: true,
+                          })}
                         </p>
                       </div>
-                      <span className="font-semibold text-accent">${tx.amount}</span>
+                      <span className="font-semibold text-accent">
+                        ${(tx.amount / 100).toFixed(0)}
+                      </span>
                     </div>
                   ))}
+                  <Link href="/admin/revenue">
+                    <Button variant="ghost" size="sm" className="w-full">
+                      View All Transactions
+                      <ArrowRight className="ml-1 size-4" />
+                    </Button>
+                  </Link>
                 </div>
               )}
-              <Button
-                variant="ghost"
-                className="w-full text-muted-foreground mt-3"
-                size="sm"
-                asChild
-              >
-                <Link href="/admin/revenue">
-                  View All Transactions
-                  <ArrowRight className="size-4 ml-1" />
-                </Link>
-              </Button>
             </CardContent>
           </Card>
         </div>

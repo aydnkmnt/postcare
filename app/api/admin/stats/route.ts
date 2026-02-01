@@ -28,18 +28,15 @@ export async function GET() {
         const [
             clinicsResult,
             linksResult,
-            templatesResult,
             transactionsResult
         ] = await Promise.all([
-            supabase.from('clinics').select('*'),
-            supabase.from('links').select('*, templates(name, category)').eq('is_active', true).order('created_at', { ascending: false }),
-            supabase.from('templates').select('*').eq('is_active', true),
-            supabase.from('transactions').select('*, clinics(clinic_name)').order('created_at', { ascending: false }).limit(10)
+            supabase.from('clinics').select('*').order('created_at', { ascending: false }),
+            supabase.from('links').select('*, clinic:clinics(clinic_name)').order('created_at', { ascending: false }),
+            supabase.from('transactions').select('*, clinic:clinics(clinic_name)').order('created_at', { ascending: false }).limit(10)
         ])
 
         const clinics = clinicsResult.data || []
         const links = linksResult.data || []
-        const templates = templatesResult.data || []
         const transactions = transactionsResult.data || []
 
         // Calculate stats
@@ -47,34 +44,41 @@ export async function GET() {
         const totalLinks = links.length
         const totalViews = links.reduce((sum, l) => sum + (l.view_count || 0), 0)
         const viewedLinks = links.filter(l => (l.view_count || 0) > 0).length
-        const viewRate = totalLinks > 0 ? ((viewedLinks / totalLinks) * 100).toFixed(1) : '0'
+        const viewRate = totalLinks > 0 ? (viewedLinks / totalLinks) * 100 : 0
 
-        // Recent clinics (last 10)
-        const recentClinics = clinics
-            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-            .slice(0, 10)
-            .map(c => ({
-                id: c.id,
-                name: c.clinic_name,
-                email: c.email,
-                credits: c.credits,
-                linksCount: links.filter(l => l.clinic_id === c.id).length,
-                joinedAt: c.created_at
-            }))
+        // This month's revenue
+        const now = new Date()
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+        const completedTransactions = transactions.filter(t => t.status === 'completed')
+        const monthlyRevenue = completedTransactions
+            .filter(t => new Date(t.created_at) >= startOfMonth)
+            .reduce((sum, t) => sum + (t.amount || 0), 0) / 100
+
+        // Calculate link counts per clinic
+        const linkCountByClinic: Record<string, number> = {}
+        links.forEach(l => {
+            linkCountByClinic[l.clinic_id] = (linkCountByClinic[l.clinic_id] || 0) + 1
+        })
+
+        // Recent clinics with all fields
+        const recentClinics = clinics.slice(0, 10).map(c => ({
+            id: c.id,
+            clinic_name: c.clinic_name,
+            email: c.email,
+            plan: c.plan || 'starter',
+            status: c.status || (c.credits > 0 ? 'active' : 'expired'),
+            credits: c.credits,
+            created_at: c.created_at,
+            link_count: linkCountByClinic[c.id] || 0,
+        }))
 
         return NextResponse.json({
-            stats: {
-                totalClinics,
-                totalLinks,
-                totalViews,
-                viewRate: `${viewRate}%`,
-                totalTemplates: templates.length,
-                avgLinksPerClinic: totalClinics > 0 ? (totalLinks / totalClinics).toFixed(1) : '0'
-            },
+            totalClinics,
+            totalLinks,
+            monthlyRevenue,
+            viewRate,
             recentClinics,
-            recentLinks: links.slice(0, 10),
             recentTransactions: transactions,
-            templates
         })
     } catch (error) {
         console.error('Admin stats error:', error)

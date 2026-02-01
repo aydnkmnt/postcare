@@ -2,18 +2,21 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Send,
   Copy,
   CheckCircle2,
   MessageCircle,
+  Mail,
   Link2,
   User,
-  Calendar,
+  Phone,
   FileText,
   Loader2,
   AlertCircle,
+  Calendar,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,13 +31,22 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { createClient } from "@/lib/supabase/client";
-import { Template } from "@/lib/database.types";
-import { toast } from "sonner";
+
+interface Template {
+  id: string;
+  name: string;
+  category: string;
+  slug: string;
+}
 
 export default function NewLinkPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedTemplate = searchParams.get("template");
+
   const [step, setStep] = useState(1);
   const [patientName, setPatientName] = useState("");
+  const [patientPhone, setPatientPhone] = useState("");
   const [procedureDate, setProcedureDate] = useState(
     new Date().toISOString().split("T")[0]
   );
@@ -44,33 +56,41 @@ export default function NewLinkPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const [creditsRemaining, setCreditsRemaining] = useState<number | null>(null);
 
-  // Fetch templates on mount
+  // Fetch templates from database
   useEffect(() => {
     async function fetchTemplates() {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("templates")
-        .select("*")
-        .eq("is_active", true)
-        .order("name");
+      try {
+        const response = await fetch("/api/templates");
+        if (response.ok) {
+          const data = await response.json();
+          setTemplates(data.templates || []);
 
-      if (error) {
-        console.error("Error fetching templates:", error);
-        setError("Failed to load templates. Please refresh the page.");
-      } else {
-        setTemplates(data || []);
+          // Pre-select template if provided in URL
+          if (preselectedTemplate) {
+            const templateExists = (data.templates || []).some(
+              (t: Template) => t.id === preselectedTemplate
+            );
+            if (templateExists) {
+              setSelectedTemplate(preselectedTemplate);
+              setStep(2); // Skip to patient info step
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch templates:", error);
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
 
     fetchTemplates();
-  }, []);
+  }, [preselectedTemplate]);
 
   const handleGenerate = async () => {
-    setError(null);
+    setError("");
     setIsCreating(true);
 
     try {
@@ -81,7 +101,7 @@ export default function NewLinkPage() {
         },
         body: JSON.stringify({
           template_id: selectedTemplate,
-          patient_name: patientName || "Patient",
+          patient_name: patientName,
           procedure_date: procedureDate,
         }),
       });
@@ -90,15 +110,15 @@ export default function NewLinkPage() {
 
       if (!response.ok) {
         setError(data.error || "Failed to create link");
+        setIsCreating(false);
         return;
       }
 
       setGeneratedLink(data.link.url);
       setCreditsRemaining(data.credits_remaining);
       setStep(3);
-      toast.success("Link created successfully!");
-    } catch {
-      setError("An unexpected error occurred. Please try again.");
+    } catch (error) {
+      setError("Network error. Please try again.");
     } finally {
       setIsCreating(false);
     }
@@ -107,33 +127,24 @@ export default function NewLinkPage() {
   const copyLink = () => {
     navigator.clipboard.writeText(generatedLink);
     setCopied(true);
-    toast.success("Link copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   };
 
   const openWhatsApp = () => {
-    const selectedTemplateName = templates.find(
-      (t) => t.id === selectedTemplate
-    )?.name;
-    const message = `Hello ${patientName || "there"},
-
-Your ${selectedTemplateName || "aftercare"} guide is ready:
-
-${generatedLink}
-
-Please review the instructions carefully and follow them for the best results.
-
-Feel better soon! 🌸`;
-
+    const message = `Hi ${patientName || "there"}! Here are your post-care instructions: ${generatedLink}`;
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(message)}`,
+      `https://wa.me/${patientPhone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`,
       "_blank"
     );
   };
 
+  const selectedTemplateName = templates.find(
+    (t) => t.id === selectedTemplate
+  )?.name;
+
   if (isLoading) {
     return (
-      <div className="p-4 lg:p-6 max-w-2xl mx-auto flex items-center justify-center min-h-[400px]">
+      <div className="p-4 lg:p-6 flex items-center justify-center min-h-[400px]">
         <Loader2 className="size-8 animate-spin text-primary" />
       </div>
     );
@@ -155,10 +166,10 @@ Feel better soon! 🌸`;
           <div key={s} className="flex items-center gap-2 flex-1">
             <div
               className={`flex size-8 items-center justify-center rounded-full text-sm font-medium ${s < step
-                  ? "bg-accent text-accent-foreground"
-                  : s === step
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                ? "bg-accent text-accent-foreground"
+                : s === step
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
                 }`}
             >
               {s < step ? <CheckCircle2 className="size-4" /> : s}
@@ -171,7 +182,7 @@ Feel better soon! 🌸`;
             </span>
             {s < 3 && (
               <div
-                className={`flex-1 h-px ${s < step ? "bg-accent" : "bg-border"
+                className={`flex-1 h-0.5 ${s < step ? "bg-accent" : "bg-muted"
                   }`}
               />
             )}
@@ -179,137 +190,152 @@ Feel better soon! 🌸`;
         ))}
       </div>
 
+      {error && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
       {/* Step 1: Select Template */}
       {step === 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Select Template</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="size-5" />
+              Select Care Template
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="template">Procedure Template</Label>
-              <Select
-                value={selectedTemplate}
-                onValueChange={setSelectedTemplate}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a template" />
-                </SelectTrigger>
-                <SelectContent>
-                  {templates.map((template) => (
-                    <SelectItem key={template.id} value={template.id}>
-                      <div className="flex items-center gap-2">
-                        <FileText className="size-4 text-muted-foreground" />
-                        <span>{template.name}</span>
-                        <Badge variant="secondary" className="text-xs ml-auto">
-                          {template.category}
-                        </Badge>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {selectedTemplate && (
-              <div className="rounded-lg border border-border bg-muted/50 p-4">
-                <h4 className="font-medium text-foreground mb-2">
-                  Template Preview
-                </h4>
+            {templates.length === 0 ? (
+              <div className="text-center py-8">
+                <FileText className="size-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="font-medium mb-1">No templates available</h3>
                 <p className="text-sm text-muted-foreground">
-                  {templates.find((t) => t.id === selectedTemplate)?.name}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Duration:{" "}
-                  {templates.find((t) => t.id === selectedTemplate)
-                    ?.duration_days}{" "}
-                  days
+                  Please contact your administrator to set up templates.
                 </p>
               </div>
+            ) : (
+              <>
+                <div className="grid gap-3">
+                  {templates.map((template) => (
+                    <div
+                      key={template.id}
+                      onClick={() => setSelectedTemplate(template.id)}
+                      className={`p-4 rounded-lg border cursor-pointer transition-all ${selectedTemplate === template.id
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-primary/50"
+                        }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">{template.name}</p>
+                          <Badge variant="secondary" className="mt-1 text-xs">
+                            {template.category}
+                          </Badge>
+                        </div>
+                        {selectedTemplate === template.id && (
+                          <CheckCircle2 className="size-5 text-primary" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  className="w-full"
+                  disabled={!selectedTemplate}
+                  onClick={() => setStep(2)}
+                >
+                  Continue
+                </Button>
+              </>
             )}
-
-            <Button
-              className="w-full"
-              disabled={!selectedTemplate}
-              onClick={() => setStep(2)}
-            >
-              Continue
-            </Button>
           </CardContent>
         </Card>
       )}
 
-      {/* Step 2: Patient Information */}
+      {/* Step 2: Patient Info */}
       {step === 2 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Patient Information</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <User className="size-5" />
+              Patient Information
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
             <div className="space-y-2">
-              <Label htmlFor="name">Patient Name</Label>
+              <Label htmlFor="patientName">Patient Name *</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  id="name"
-                  placeholder="e.g. Sarah Miller"
+                  id="patientName"
+                  placeholder="Enter patient's name"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  className="pl-9"
+                  className="pl-10"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Name will be shown on the care page for personalization
-              </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="date">Procedure Date</Label>
+              <Label htmlFor="procedureDate">Procedure Date *</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  id="date"
+                  id="procedureDate"
                   type="date"
                   value={procedureDate}
                   onChange={(e) => setProcedureDate(e.target.value)}
-                  className="pl-9"
+                  className="pl-10"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Used to calculate &quot;Day X since procedure&quot; on the care page
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="patientPhone">
+                Phone Number (optional - for WhatsApp)
+              </Label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Input
+                  id="patientPhone"
+                  placeholder="+1 (555) 123-4567"
+                  value={patientPhone}
+                  onChange={(e) => setPatientPhone(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-lg bg-muted/50">
+              <p className="text-sm text-muted-foreground">
+                Selected template:{" "}
+                <span className="font-medium text-foreground">
+                  {selectedTemplateName}
+                </span>
               </p>
             </div>
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3">
               <Button variant="outline" onClick={() => setStep(1)}>
                 Back
               </Button>
               <Button
-                className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
+                className="flex-1"
+                disabled={!patientName || !procedureDate || isCreating}
                 onClick={handleGenerate}
-                disabled={isCreating}
               >
                 {isCreating ? (
                   <>
                     <Loader2 className="size-4 mr-2 animate-spin" />
-                    Creating...
+                    Creating Link...
                   </>
                 ) : (
-                  "Generate Link"
+                  <>
+                    <Send className="size-4 mr-2" />
+                    Generate Link
+                  </>
                 )}
               </Button>
             </div>
@@ -317,103 +343,93 @@ Feel better soon! 🌸`;
         </Card>
       )}
 
-      {/* Step 3: Generated Link */}
+      {/* Step 3: Share Link */}
       {step === 3 && (
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-accent/10">
-                <CheckCircle2 className="size-5 text-accent" />
-              </div>
-              <div>
-                <CardTitle className="text-lg">Link Generated!</CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  1 credit used.{" "}
-                  {creditsRemaining !== null
-                    ? `${creditsRemaining} credits remaining.`
-                    : ""}
-                </p>
+            <div className="flex items-center justify-center mb-4">
+              <div className="size-16 rounded-full bg-accent/20 flex items-center justify-center">
+                <CheckCircle2 className="size-8 text-accent" />
               </div>
             </div>
+            <CardTitle className="text-center">Link Created!</CardTitle>
+            <p className="text-center text-muted-foreground text-sm mt-1">
+              Share this link with your patient
+            </p>
+            {creditsRemaining !== null && (
+              <p className="text-center text-xs text-muted-foreground mt-2">
+                Credits remaining: {creditsRemaining}
+              </p>
+            )}
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             {/* Link Display */}
-            <div className="space-y-2">
-              <Label>Your Link</Label>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 overflow-hidden">
-                  <Link2 className="size-4 text-muted-foreground flex-shrink-0" />
-                  <span className="text-sm font-mono truncate">
-                    {generatedLink}
-                  </span>
-                </div>
-                <Button variant="outline" size="icon" onClick={copyLink}>
-                  {copied ? (
-                    <CheckCircle2 className="size-4 text-accent" />
-                  ) : (
-                    <Copy className="size-4" />
-                  )}
-                </Button>
-              </div>
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-muted">
+              <Link2 className="size-4 text-muted-foreground flex-shrink-0" />
+              <code className="text-sm flex-1 truncate">{generatedLink}</code>
+              <Button size="sm" variant="ghost" onClick={copyLink}>
+                {copied ? (
+                  <CheckCircle2 className="size-4 text-accent" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+              </Button>
             </div>
 
-            {/* Send Options */}
-            <div className="space-y-2">
-              <Label>Send via</Label>
-              <div className="grid grid-cols-2 gap-3">
+            {/* Share Options */}
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Share via:</p>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 border-[#25D366]/30"
+                  className="justify-start"
                   onClick={openWhatsApp}
+                  disabled={!patientPhone}
                 >
-                  <MessageCircle className="size-5 text-[#25D366]" />
-                  <span className="text-xs">WhatsApp</span>
+                  <MessageCircle className="size-4 mr-2 text-green-600" />
+                  WhatsApp
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 bg-transparent"
-                  onClick={copyLink}
+                  className="justify-start"
+                  onClick={() => {
+                    const subject = "Your Post-Care Instructions";
+                    const body = `Hi ${patientName || "there"},\n\nHere are your personalized post-care instructions:\n${generatedLink}\n\nPlease review them carefully and reach out if you have any questions.`;
+                    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                  }}
                 >
-                  <Copy className="size-5" />
-                  <span className="text-xs">Copy Link</span>
+                  <Mail className="size-4 mr-2 text-blue-600" />
+                  Email
                 </Button>
               </div>
             </div>
 
-            {/* Summary */}
-            <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-2">
-              <h4 className="font-medium text-foreground text-sm">Summary</h4>
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <span className="text-muted-foreground">Template:</span>
-                <span className="text-foreground">
-                  {templates.find((t) => t.id === selectedTemplate)?.name}
-                </span>
-                <span className="text-muted-foreground">Patient:</span>
-                <span className="text-foreground">
-                  {patientName || "Patient"}
-                </span>
-                <span className="text-muted-foreground">Procedure Date:</span>
-                <span className="text-foreground">{procedureDate}</span>
-              </div>
+            {/* Preview */}
+            <div className="pt-4 border-t border-border">
+              <Button variant="outline" className="w-full" asChild>
+                <a href={generatedLink} target="_blank" rel="noopener noreferrer">
+                  Preview Patient View
+                </a>
+              </Button>
             </div>
 
-            <div className="flex gap-3 pt-2">
+            {/* Actions */}
+            <div className="flex gap-3">
               <Button variant="outline" asChild>
-                <Link href="/clinic">Back to Dashboard</Link>
+                <Link href="/clinic">Done</Link>
               </Button>
               <Button
-                className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
+                className="flex-1"
                 onClick={() => {
                   setStep(1);
-                  setSelectedTemplate("");
                   setPatientName("");
-                  setProcedureDate(new Date().toISOString().split("T")[0]);
+                  setPatientPhone("");
+                  setSelectedTemplate("");
                   setGeneratedLink("");
-                  setError(null);
+                  setProcedureDate(new Date().toISOString().split("T")[0]);
                 }}
               >
-                <Send className="size-4 mr-2" />
-                Create Another
+                Create Another Link
               </Button>
             </div>
           </CardContent>

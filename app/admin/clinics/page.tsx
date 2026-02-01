@@ -6,11 +6,15 @@ import {
   MoreHorizontal,
   Building2,
   Mail,
+  ExternalLink,
+  Ban,
   CheckCircle2,
+  Eye,
   Send,
   CreditCard,
   Loader2,
-  Plus,
+  Users,
+  Phone,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,8 +32,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -41,32 +53,39 @@ import { formatDistanceToNow, format } from "date-fns";
 
 interface Clinic {
   id: string;
-  name: string;
+  user_id: string;
+  clinic_name: string;
   email: string;
+  phone: string | null;
+  plan: string;
+  status: string;
   credits: number;
-  linksCount: number;
-  joinedAt: string;
+  last_active_at: string;
+  created_at: string;
+  updated_at: string;
+  link_count?: number;
+  total_views?: number;
+  total_revenue?: number;
 }
 
-interface AdminStats {
-  stats: {
-    totalClinics: number;
-    totalLinks: number;
-    totalViews: number;
-  };
-  recentClinics: Clinic[];
+interface ClinicsData {
+  clinics: Clinic[];
+  totalLinks: number;
+  totalRevenue: number;
 }
 
 export default function ClinicsPage() {
-  const [data, setData] = useState<AdminStats | null>(null);
+  const [data, setData] = useState<ClinicsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [planFilter, setPlanFilter] = useState("all");
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
 
   useEffect(() => {
     async function fetchClinics() {
       try {
-        const response = await fetch("/api/admin/stats");
+        const response = await fetch("/api/admin/clinics");
         if (response.ok) {
           const result = await response.json();
           setData(result);
@@ -89,24 +108,44 @@ export default function ClinicsPage() {
     );
   }
 
-  if (!data) {
-    return (
-      <div className="p-4 lg:p-6">
-        <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-muted-foreground">Failed to load clinics</p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const clinics = data?.clinics || [];
+  const filteredClinics = clinics.filter((clinic) => {
+    const matchesSearch =
+      clinic.clinic_name.toLowerCase().includes(search.toLowerCase()) ||
+      clinic.email.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" || clinic.status === statusFilter;
+    const matchesPlan =
+      planFilter === "all" || clinic.plan.toLowerCase() === planFilter.toLowerCase();
+    return matchesSearch && matchesStatus && matchesPlan;
+  });
 
-  const clinics = data.recentClinics;
-  const filteredClinics = clinics.filter(
-    (clinic) =>
-      clinic.name.toLowerCase().includes(search.toLowerCase()) ||
-      clinic.email.toLowerCase().includes(search.toLowerCase())
-  );
+  const activeClinics = clinics.filter((c) => c.status === "active").length;
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "active":
+        return (
+          <Badge className="bg-accent/10 text-accent border-accent/20">
+            Active
+          </Badge>
+        );
+      case "expired":
+        return <Badge variant="outline">Expired</Badge>;
+      case "suspended":
+        return <Badge variant="destructive">Suspended</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  const getPlanBadge = (plan: string) => {
+    return (
+      <Badge variant="secondary" className="capitalize">
+        {plan}
+      </Badge>
+    );
+  };
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
@@ -127,7 +166,7 @@ export default function ClinicsPage() {
             </div>
             <div>
               <p className="text-2xl font-semibold text-foreground">
-                {data.stats.totalClinics}
+                {clinics.length}
               </p>
               <p className="text-sm text-muted-foreground">Total Clinics</p>
             </div>
@@ -140,7 +179,7 @@ export default function ClinicsPage() {
             </div>
             <div>
               <p className="text-2xl font-semibold text-foreground">
-                {data.stats.totalClinics}
+                {activeClinics}
               </p>
               <p className="text-sm text-muted-foreground">Active</p>
             </div>
@@ -153,7 +192,7 @@ export default function ClinicsPage() {
             </div>
             <div>
               <p className="text-2xl font-semibold text-foreground">
-                {data.stats.totalLinks.toLocaleString()}
+                {(data?.totalLinks || 0).toLocaleString()}
               </p>
               <p className="text-sm text-muted-foreground">Total Links</p>
             </div>
@@ -166,15 +205,15 @@ export default function ClinicsPage() {
             </div>
             <div>
               <p className="text-2xl font-semibold text-foreground">
-                {data.stats.totalViews.toLocaleString()}
+                ${(data?.totalRevenue || 0).toLocaleString()}
               </p>
-              <p className="text-sm text-muted-foreground">Total Views</p>
+              <p className="text-sm text-muted-foreground">Total Revenue</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search */}
+      {/* Filters */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -185,6 +224,28 @@ export default function ClinicsPage() {
             className="pl-9"
           />
         </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-36">
+            <SelectValue placeholder="All Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="expired">Expired</SelectItem>
+            <SelectItem value="suspended">Suspended</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={planFilter} onValueChange={setPlanFilter}>
+          <SelectTrigger className="w-full sm:w-36">
+            <SelectValue placeholder="All Plans" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Plans</SelectItem>
+            <SelectItem value="starter">Starter</SelectItem>
+            <SelectItem value="professional">Professional</SelectItem>
+            <SelectItem value="enterprise">Enterprise</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
@@ -192,14 +253,14 @@ export default function ClinicsPage() {
         <CardContent className="p-0">
           {filteredClinics.length === 0 ? (
             <div className="p-8 text-center">
-              <Building2 className="size-12 text-muted-foreground mx-auto mb-4" />
+              <Users className="size-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="font-medium text-foreground mb-1">
-                {search ? "No clinics found" : "No clinics yet"}
+                {clinics.length === 0 ? "No clinics yet" : "No clinics found"}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {search
-                  ? "Try adjusting your search."
-                  : "Clinics will appear here when users sign up."}
+                {clinics.length === 0
+                  ? "Clinics will appear here when they register."
+                  : "Try adjusting your search or filters."}
               </p>
             </div>
           ) : (
@@ -207,10 +268,12 @@ export default function ClinicsPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="pl-6">Clinic</TableHead>
+                  <TableHead>Plan</TableHead>
                   <TableHead>Links</TableHead>
                   <TableHead>Credits</TableHead>
+                  <TableHead>Revenue</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Joined</TableHead>
+                  <TableHead>Last Active</TableHead>
                   <TableHead className="pr-6 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -219,25 +282,27 @@ export default function ClinicsPage() {
                   <TableRow key={clinic.id}>
                     <TableCell className="pl-6">
                       <div>
-                        <p className="font-medium">{clinic.name}</p>
+                        <p className="font-medium">{clinic.clinic_name}</p>
                         <p className="text-xs text-muted-foreground">
                           {clinic.email}
                         </p>
                       </div>
                     </TableCell>
+                    <TableCell>{getPlanBadge(clinic.plan)}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {clinic.linksCount}
+                      {clinic.link_count || 0}
                     </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{clinic.credits}</Badge>
+                    <TableCell className="text-muted-foreground">
+                      {clinic.credits}
                     </TableCell>
-                    <TableCell>
-                      <Badge className="bg-accent/10 text-accent border-accent/20">
-                        Active
-                      </Badge>
+                    <TableCell className="font-medium">
+                      ${(clinic.total_revenue || 0).toLocaleString()}
                     </TableCell>
+                    <TableCell>{getStatusBadge(clinic.status)}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">
-                      {format(new Date(clinic.joinedAt), "MMM d, yyyy")}
+                      {formatDistanceToNow(new Date(clinic.last_active_at || clinic.updated_at), {
+                        addSuffix: true,
+                      })}
                     </TableCell>
                     <TableCell className="pr-6 text-right">
                       <DropdownMenu>
@@ -250,15 +315,17 @@ export default function ClinicsPage() {
                           <DropdownMenuItem
                             onClick={() => setSelectedClinic(clinic)}
                           >
+                            <Eye className="size-4 mr-2" />
                             View Details
                           </DropdownMenuItem>
                           <DropdownMenuItem>
                             <Mail className="size-4 mr-2" />
                             Send Email
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Plus className="size-4 mr-2" />
-                            Add Credits
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive">
+                            <Ban className="size-4 mr-2" />
+                            Suspend
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -272,48 +339,55 @@ export default function ClinicsPage() {
       </Card>
 
       {/* Clinic Detail Dialog */}
-      <Dialog
-        open={!!selectedClinic}
-        onOpenChange={() => setSelectedClinic(null)}
-      >
+      <Dialog open={!!selectedClinic} onOpenChange={() => setSelectedClinic(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{selectedClinic?.name}</DialogTitle>
-            <DialogDescription>{selectedClinic?.email}</DialogDescription>
+            <DialogTitle>{selectedClinic?.clinic_name}</DialogTitle>
+            <DialogDescription>Clinic Details</DialogDescription>
           </DialogHeader>
           {selectedClinic && (
             <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                {getStatusBadge(selectedClinic.status)}
+                {getPlanBadge(selectedClinic.plan)}
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Links Sent</p>
-                  <p className="font-medium">{selectedClinic.linksCount}</p>
+                  <p className="text-sm text-muted-foreground">Email</p>
+                  <p className="font-medium">{selectedClinic.email}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Phone</p>
+                  <p className="font-medium">{selectedClinic.phone || "Not provided"}</p>
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm text-muted-foreground">Credits</p>
                   <p className="font-medium">{selectedClinic.credits}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Joined</p>
-                  <p className="font-medium">
-                    {format(new Date(selectedClinic.joinedAt), "MMM d, yyyy")}
-                  </p>
+                  <p className name="text-sm text-muted-foreground">Links Created</p>
+                  <p className="font-medium">{selectedClinic.link_count || 0}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Status</p>
-                  <Badge className="bg-accent/10 text-accent border-accent/20">
-                    Active
-                  </Badge>
+                  <p className="text-sm text-muted-foreground">Total Revenue</p>
+                  <p className="font-medium">${(selectedClinic.total_revenue || 0).toLocaleString()}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Joined</p>
+                  <p className="font-medium">
+                    {format(new Date(selectedClinic.created_at), "MMM d, yyyy")}
+                  </p>
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                <Button variant="outline" className="flex-1 bg-transparent">
-                  <Mail className="size-4 mr-2" />
-                  Send Email
-                </Button>
-                <Button className="flex-1">
-                  <Plus className="size-4 mr-2" />
-                  Add Credits
-                </Button>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Last Active</p>
+                <p className="font-medium">
+                  {formatDistanceToNow(new Date(selectedClinic.last_active_at || selectedClinic.updated_at), {
+                    addSuffix: true,
+                  })}
+                </p>
               </div>
             </div>
           )}

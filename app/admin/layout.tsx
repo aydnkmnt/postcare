@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import {
   Heart,
   LayoutDashboard,
@@ -14,6 +16,7 @@ import {
   LogOut,
   ChevronDown,
   Shield,
+  Loader2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -44,6 +47,7 @@ import { Separator } from "@/components/ui/separator";
 
 const mainNavItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/applications", label: "Applications", icon: FileText },
   { href: "/admin/clinics", label: "Clinics", icon: Building2 },
   { href: "/admin/templates", label: "Templates", icon: FileText },
   { href: "/admin/revenue", label: "Revenue", icon: CreditCard },
@@ -54,12 +58,55 @@ const settingsNavItems = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
+// Admin email list - only these users can access the admin panel
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    async function checkAdmin() {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.replace("/login");
+        return;
+      }
+
+      const userEmail = user.email?.toLowerCase() || "";
+      if (ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.includes(userEmail)) {
+        setIsAdmin(true);
+      } else {
+        // Not an admin - redirect to clinic dashboard
+        router.replace("/clinic");
+        return;
+      }
+
+      setIsLoading(false);
+    }
+
+    checkAdmin();
+  }, [router]);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return null;
+  }
 
   return (
     <SidebarProvider>
@@ -157,7 +204,14 @@ export default function AdminLayout({
                   <Link href="/admin/settings">Settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive">
+                <DropdownMenuItem
+                  className="text-destructive cursor-pointer"
+                  onClick={async () => {
+                    const supabase = createClient();
+                    await supabase.auth.signOut();
+                    window.location.href = "/login";
+                  }}
+                >
                   <LogOut className="size-4 mr-2" />
                   Log Out
                 </DropdownMenuItem>
