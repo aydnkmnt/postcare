@@ -1,5 +1,5 @@
 import React from "react"
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
@@ -13,12 +13,6 @@ export const metadata: Metadata = {
   keywords: ['aesthetic clinic', 'patient instructions', 'post-care', 'botox', 'filler', 'rhinoplasty', 'aftercare'],
 }
 
-export const viewport: Viewport = {
-  themeColor: '#2563EB',
-  width: 'device-width',
-  initialScale: 1,
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,6 +21,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Viewport */}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#2563EB" />
+
         {/* Google Analytics */}
         <Script
           strategy="afterInteractive"
@@ -52,3 +50,4 @@ export default function RootLayout({
     </html>
   )
 }
+
