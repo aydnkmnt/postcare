@@ -3,7 +3,7 @@ import { Heart, Mail } from "lucide-react"
 const footerLinks = [
   { label: "How It Works", href: "#how-it-works" },
   { label: "Pricing", href: "#pricing" },
-  { label: "Contact", href: "mailto:hello@postcare.link" },
+  { label: "Contact", href: "mailto:contact@postcare.link" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
 ]
@@ -43,11 +43,11 @@ export function Footer() {
           {/* Contact */}
           <div className="space-y-2">
             <a
-              href="mailto:hello@postcare.link"
+              href="mailto:contact@postcare.link"
               className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <Mail className="h-4 w-4" />
-              hello@postcare.link
+              contact@postcare.link
             </a>
             <p className="text-xs text-muted-foreground">
               Built for clinics that care about their patients.

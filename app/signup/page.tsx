@@ -300,8 +300,8 @@ export default function SignupPage() {
                       <label
                         key={option.value}
                         className={`flex cursor-pointer items-center justify-center rounded-lg border-2 p-3 text-sm font-medium transition-colors ${formData.patientsPerMonth === option.value
-                            ? "border-[#2563EB] bg-[#2563EB]/5 text-[#2563EB]"
-                            : "border-border hover:border-muted-foreground/50"
+                          ? "border-[#2563EB] bg-[#2563EB]/5 text-[#2563EB]"
+                          : "border-border hover:border-muted-foreground/50"
                           }`}
                       >
                         <RadioGroupItem value={option.value} className="sr-only" />
@@ -334,8 +334,8 @@ export default function SignupPage() {
                       <label
                         key={option.value}
                         className={`relative flex cursor-pointer flex-col rounded-lg border-2 p-4 transition-colors ${formData.package === option.value
-                            ? "border-[#2563EB] bg-[#2563EB]/5"
-                            : "border-border hover:border-muted-foreground/50"
+                          ? "border-[#2563EB] bg-[#2563EB]/5"
+                          : "border-border hover:border-muted-foreground/50"
                           }`}
                       >
                         <RadioGroupItem value={option.value} className="sr-only" />
@@ -413,8 +413,8 @@ export default function SignupPage() {
         {/* Help Text */}
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Have questions? Contact us at{" "}
-          <a href="mailto:hello@postcare.link" className="text-[#2563EB] hover:underline">
-            hello@postcare.link
+          <a href="mailto:contact@postcare.link" className="text-[#2563EB] hover:underline">
+            contact@postcare.link
           </a>
         </p>
       </main>
