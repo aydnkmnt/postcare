@@ -17,14 +17,14 @@ const faqs = [
       "No, your credits never expire. Buy them once and use them whenever you need. There are no monthly fees or subscription commitments.",
   },
   {
-    question: "Is Postcare HIPAA compliant?",
+    question: "Is my patient data secure?",
     answer:
-      "Yes. All patient data is encrypted with 256-bit encryption both at rest and in transit. We follow strict HIPAA guidelines to ensure your patients' information is always protected.",
+      "Yes. All patient data is encrypted with 256-bit encryption both at rest and in transit. We take data protection seriously to ensure your patients' information is always secure.",
   },
   {
-    question: "What procedures do you have templates for?",
+    question: "How do I create templates?",
     answer:
-      "We cover 50+ aesthetic procedures including Botox, dermal fillers, rhinoplasty, chemical peels, laser treatments, microneedling, lip augmentation, and many more. You can also create custom templates.",
+      "You create your own templates using our simple editor. Write instructions for any procedure - Botox, fillers, rhinoplasty, peels, or anything else. We provide sample templates as inspiration to help you get started quickly.",
   },
   {
     question: "How does view tracking work?",

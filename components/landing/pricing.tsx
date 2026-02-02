@@ -30,12 +30,12 @@ const plans = [
 ]
 
 const allFeatures = [
-  "All 50+ procedure templates",
+  "Create unlimited templates",
   "View tracking & analytics",
   "WhatsApp/SMS/Email sharing",
   "Custom clinic branding",
   "Priority support",
-  "HIPAA compliant",
+  "Sample templates included",
 ]
 
 export function Pricing() {

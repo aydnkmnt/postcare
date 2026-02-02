@@ -3,8 +3,8 @@ import { FileText, Smartphone, Eye, Zap, Lock, MessageCircle } from "lucide-reac
 const features = [
   {
     icon: FileText,
-    title: "50+ Ready Templates",
-    description: "From Botox to rhinoplasty, all procedures covered with expert-written content.",
+    title: "Create Your Own Templates",
+    description: "Build custom care guides for any procedure. Start from scratch or use our samples as inspiration.",
   },
   {
     icon: Smartphone,
@@ -23,8 +23,8 @@ const features = [
   },
   {
     icon: Lock,
-    title: "HIPAA Compliant",
-    description: "Patient data encrypted at rest and in transit. Full compliance with healthcare regulations.",
+    title: "Secure & Private",
+    description: "Patient data encrypted at rest and in transit. Your clinic data stays protected.",
   },
   {
     icon: MessageCircle,
