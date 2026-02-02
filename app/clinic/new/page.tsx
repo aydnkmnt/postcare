@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -39,7 +39,7 @@ interface Template {
   slug: string;
 }
 
-export default function NewLinkPage() {
+function NewLinkPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const preselectedTemplate = searchParams.get("template");
@@ -436,5 +436,17 @@ export default function NewLinkPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+export default function NewLinkPage() {
+  return (
+    <Suspense fallback={
+      <div className="p-4 lg:p-6 flex items-center justify-center min-h-[400px]">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    }>
+      <NewLinkPageContent />
+    </Suspense>
   );
 }
