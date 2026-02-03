@@ -27,6 +27,7 @@ export async function GET() {
             .from('links')
             .select('*, template:templates(name, category)')
             .eq('clinic_id', clinic.id)
+            .eq('is_active', true)
             .order('created_at', { ascending: false })
 
         const allLinks = links || []
@@ -41,7 +42,7 @@ export async function GET() {
         const formattedLinks = allLinks.map(link => ({
             id: link.id,
             patient: link.patient_name || 'Unknown',
-            procedure: link.template?.name || link.procedure_name || 'Unknown',
+            procedure: link.template?.name || 'Unknown',
             link: `${process.env.NEXT_PUBLIC_APP_URL}/p/${link.unique_code}`,
             uniqueCode: link.unique_code,
             sentAt: link.created_at,

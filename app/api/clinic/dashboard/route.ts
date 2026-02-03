@@ -49,7 +49,7 @@ export async function GET() {
         const recentLinks = allLinks.slice(0, 5).map(link => ({
             id: link.id,
             patient: link.patient_name || 'Unknown',
-            procedure: link.template?.name || link.procedure_name || 'Unknown',
+            procedure: link.template?.name || 'Unknown',
             sentAt: link.created_at,
             status: (link.view_count || 0) > 0 ? 'viewed' : 'sent',
             views: link.view_count || 0,
@@ -74,6 +74,7 @@ export async function GET() {
         }))
 
         return NextResponse.json({
+            clinicName: clinic.clinic_name,
             stats: {
                 linksSent: totalLinks,
                 totalViews,

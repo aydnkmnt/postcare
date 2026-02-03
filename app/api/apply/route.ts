@@ -1,10 +1,28 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { sendEmail, emailTemplates } from '@/lib/email'
+import { z } from 'zod'
+
+const applySchema = z.object({
+    clinicName: z.string().min(1).max(200),
+    yourName: z.string().min(1).max(200),
+    email: z.string().email().max(254),
+    phone: z.string().min(1).max(50),
+    website: z.string().url().max(500),
+    social: z.string().max(500).optional(),
+    patientsPerMonth: z.string().min(1),
+    package: z.string().min(1),
+})
 
 // API route to save clinic application submissions
 export async function POST(request: Request) {
     try {
         const body = await request.json()
+
+        const parsed = applySchema.safeParse(body)
+        if (!parsed.success) {
+            return NextResponse.json({ error: 'Invalid input', details: parsed.error.flatten().fieldErrors }, { status: 400 })
+        }
 
         const {
             clinicName,
@@ -15,15 +33,7 @@ export async function POST(request: Request) {
             social,
             patientsPerMonth,
             package: selectedPackage,
-        } = body
-
-        // Validate required fields
-        if (!clinicName || !yourName || !email || !phone || !website || !patientsPerMonth || !selectedPackage) {
-            return NextResponse.json(
-                { error: 'Missing required fields' },
-                { status: 400 }
-            )
-        }
+        } = parsed.data
 
         // Use service role to bypass RLS
         const supabase = createClient(
@@ -55,6 +65,23 @@ export async function POST(request: Request) {
                 { status: 500 }
             )
         }
+
+        // Send email notification to admin (non-blocking)
+        const emailContent = emailTemplates.newApplication({
+            clinicName,
+            contactName: yourName,
+            email,
+            phone,
+            website,
+            selectedPackage,
+            patientsPerMonth,
+        });
+
+        sendEmail({
+            to: 'contact@postcare.link',
+            subject: emailContent.subject,
+            html: emailContent.html,
+        }).catch(err => console.error('Email notification failed:', err));
 
         return NextResponse.json({
             success: true,

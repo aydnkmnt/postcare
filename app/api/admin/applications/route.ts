@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createClient as createServerClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/admin'
 
 // GET all applications (admin only)
 export async function GET() {
@@ -13,8 +14,7 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        const adminEmails = process.env.ADMIN_EMAILS?.split(',') || []
-        if (!adminEmails.includes(user.email || '')) {
+        if (!isAdmin(user.email)) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 

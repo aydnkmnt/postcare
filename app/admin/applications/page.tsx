@@ -13,11 +13,16 @@ import {
     Clock,
     Loader2,
     ExternalLink,
+    UserPlus,
+    Key,
+    Eye,
+    EyeOff,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import {
     Table,
     TableBody,
@@ -30,12 +35,14 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -47,6 +54,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { formatDistanceToNow, format } from "date-fns";
+import { toast } from "sonner";
 
 interface Application {
     id: string;
@@ -70,23 +78,29 @@ export default function ApplicationsPage() {
     const [statusFilter, setStatusFilter] = useState("all");
     const [selectedApp, setSelectedApp] = useState<Application | null>(null);
 
-    useEffect(() => {
-        async function fetchApplications() {
-            try {
-                const response = await fetch("/api/admin/applications");
-                if (response.ok) {
-                    const data = await response.json();
-                    setApplications(data.applications || []);
-                }
-            } catch (error) {
-                console.error("Failed to fetch applications:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        }
+    // Create account modal state
+    const [createAccountApp, setCreateAccountApp] = useState<Application | null>(null);
+    const [accountPassword, setAccountPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
+    useEffect(() => {
         fetchApplications();
     }, []);
+
+    async function fetchApplications() {
+        try {
+            const response = await fetch("/api/admin/applications");
+            if (response.ok) {
+                const data = await response.json();
+                setApplications(data.applications || []);
+            }
+        } catch (error) {
+            console.error("Failed to fetch applications:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
     const updateStatus = async (id: string, status: string) => {
         try {
@@ -103,9 +117,69 @@ export default function ApplicationsPage() {
                 if (selectedApp?.id === id) {
                     setSelectedApp({ ...selectedApp, status });
                 }
+                toast.success(`Application ${status}`);
             }
         } catch (error) {
             console.error("Failed to update status:", error);
+            toast.error("Failed to update status");
+        }
+    };
+
+    // Generate a cryptographically secure random password
+    const generatePassword = () => {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
+        const array = new Uint8Array(14);
+        crypto.getRandomValues(array);
+        const password = Array.from(array, (byte) => chars[byte % chars.length]).join('');
+        setAccountPassword(password);
+    };
+
+    // Create clinic account
+    const handleCreateAccount = async () => {
+        if (!createAccountApp || !accountPassword) return;
+
+        if (accountPassword.length < 8) {
+            toast.error("Password must be at least 8 characters");
+            return;
+        }
+
+        setIsCreatingAccount(true);
+        try {
+            const response = await fetch("/api/admin/create-clinic", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    applicationId: createAccountApp.id,
+                    email: createAccountApp.email,
+                    password: accountPassword,
+                    clinicName: createAccountApp.clinic_name,
+                    plan: createAccountApp.selected_package,
+                    phone: createAccountApp.phone,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                toast.success("Clinic account created! Welcome email sent.");
+                // Update local state
+                setApplications((prev) =>
+                    prev.map((app) =>
+                        app.id === createAccountApp.id
+                            ? { ...app, status: "account_created" }
+                            : app
+                    )
+                );
+                setCreateAccountApp(null);
+                setAccountPassword("");
+            } else {
+                toast.error(data.error || "Failed to create account");
+            }
+        } catch (error) {
+            console.error("Failed to create account:", error);
+            toast.error("Failed to create account");
+        } finally {
+            setIsCreatingAccount(false);
         }
     };
 
@@ -129,6 +203,7 @@ export default function ApplicationsPage() {
 
     const pendingCount = applications.filter((a) => a.status === "pending").length;
     const approvedCount = applications.filter((a) => a.status === "approved").length;
+    const accountCreatedCount = applications.filter((a) => a.status === "account_created").length;
     const rejectedCount = applications.filter((a) => a.status === "rejected").length;
 
     const getStatusBadge = (status: string) => {
@@ -142,9 +217,16 @@ export default function ApplicationsPage() {
                 );
             case "approved":
                 return (
-                    <Badge className="bg-accent/10 text-accent border-accent/20">
+                    <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">
                         <CheckCircle className="size-3 mr-1" />
                         Approved
+                    </Badge>
+                );
+            case "account_created":
+                return (
+                    <Badge className="bg-accent/10 text-accent border-accent/20">
+                        <UserPlus className="size-3 mr-1" />
+                        Account Created
                     </Badge>
                 );
             case "rejected":
@@ -170,7 +252,7 @@ export default function ApplicationsPage() {
             </div>
 
             {/* Stats */}
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-5">
                 <Card>
                     <CardContent className="p-4 flex items-center gap-4">
                         <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
@@ -199,14 +281,27 @@ export default function ApplicationsPage() {
                 </Card>
                 <Card>
                     <CardContent className="p-4 flex items-center gap-4">
-                        <div className="flex size-10 items-center justify-center rounded-lg bg-accent/10">
-                            <CheckCircle className="size-5 text-accent" />
+                        <div className="flex size-10 items-center justify-center rounded-lg bg-blue-500/10">
+                            <CheckCircle className="size-5 text-blue-600" />
                         </div>
                         <div>
                             <p className="text-2xl font-semibold text-foreground">
                                 {approvedCount}
                             </p>
                             <p className="text-sm text-muted-foreground">Approved</p>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardContent className="p-4 flex items-center gap-4">
+                        <div className="flex size-10 items-center justify-center rounded-lg bg-accent/10">
+                            <UserPlus className="size-5 text-accent" />
+                        </div>
+                        <div>
+                            <p className="text-2xl font-semibold text-foreground">
+                                {accountCreatedCount}
+                            </p>
+                            <p className="text-sm text-muted-foreground">Active</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -237,13 +332,14 @@ export default function ApplicationsPage() {
                     />
                 </div>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-full sm:w-36">
+                    <SelectTrigger className="w-full sm:w-44">
                         <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">All Status</SelectItem>
                         <SelectItem value="pending">Pending</SelectItem>
                         <SelectItem value="approved">Approved</SelectItem>
+                        <SelectItem value="account_created">Account Created</SelectItem>
                         <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                 </Select>
@@ -319,9 +415,10 @@ export default function ApplicationsPage() {
                                                     </DropdownMenuItem>
                                                     {app.status === "pending" && (
                                                         <>
+                                                            <DropdownMenuSeparator />
                                                             <DropdownMenuItem
                                                                 onClick={() => updateStatus(app.id, "approved")}
-                                                                className="text-accent"
+                                                                className="text-blue-600"
                                                             >
                                                                 <CheckCircle className="size-4 mr-2" />
                                                                 Approve
@@ -332,6 +429,21 @@ export default function ApplicationsPage() {
                                                             >
                                                                 <XCircle className="size-4 mr-2" />
                                                                 Reject
+                                                            </DropdownMenuItem>
+                                                        </>
+                                                    )}
+                                                    {app.status === "approved" && (
+                                                        <>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem
+                                                                onClick={() => {
+                                                                    setCreateAccountApp(app);
+                                                                    generatePassword();
+                                                                }}
+                                                                className="text-accent"
+                                                            >
+                                                                <UserPlus className="size-4 mr-2" />
+                                                                Create Account
                                                             </DropdownMenuItem>
                                                         </>
                                                     )}
@@ -418,7 +530,7 @@ export default function ApplicationsPage() {
                                 <div className="flex gap-2 pt-2">
                                     <Button
                                         onClick={() => updateStatus(selectedApp.id, "approved")}
-                                        className="flex-1 bg-accent hover:bg-accent/90"
+                                        className="flex-1 bg-blue-600 hover:bg-blue-700"
                                     >
                                         <CheckCircle className="size-4 mr-2" />
                                         Approve
@@ -433,8 +545,132 @@ export default function ApplicationsPage() {
                                     </Button>
                                 </div>
                             )}
+
+                            {selectedApp.status === "approved" && (
+                                <div className="pt-2">
+                                    <Button
+                                        onClick={() => {
+                                            setSelectedApp(null);
+                                            setCreateAccountApp(selectedApp);
+                                            generatePassword();
+                                        }}
+                                        className="w-full bg-accent hover:bg-accent/90"
+                                    >
+                                        <UserPlus className="size-4 mr-2" />
+                                        Create Account
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Create Account Dialog */}
+            <Dialog open={!!createAccountApp} onOpenChange={() => {
+                setCreateAccountApp(null);
+                setAccountPassword("");
+            }}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Create Clinic Account</DialogTitle>
+                        <DialogDescription>
+                            Create login credentials for {createAccountApp?.clinic_name}
+                        </DialogDescription>
+                    </DialogHeader>
+                    {createAccountApp && (
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label>Email (Username)</Label>
+                                <Input
+                                    value={createAccountApp.email}
+                                    disabled
+                                    className="bg-muted"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="password">Password</Label>
+                                <div className="flex gap-2">
+                                    <div className="relative flex-1">
+                                        <Input
+                                            id="password"
+                                            type={showPassword ? "text" : "password"}
+                                            value={accountPassword}
+                                            onChange={(e) => setAccountPassword(e.target.value)}
+                                            placeholder="Enter password"
+                                            className="pr-10"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute right-0 top-0 h-full px-3"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                        >
+                                            {showPassword ? (
+                                                <EyeOff className="size-4" />
+                                            ) : (
+                                                <Eye className="size-4" />
+                                            )}
+                                        </Button>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={generatePassword}
+                                    >
+                                        <Key className="size-4 mr-2" />
+                                        Generate
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Minimum 8 characters. A welcome email will be sent to the clinic.
+                                </p>
+                            </div>
+
+                            <div className="rounded-lg bg-muted p-3 space-y-1">
+                                <p className="text-sm font-medium">Account Details:</p>
+                                <p className="text-sm text-muted-foreground">
+                                    Clinic: {createAccountApp.clinic_name}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Plan: {createAccountApp.selected_package}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    Starting Credits: 50
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                setCreateAccountApp(null);
+                                setAccountPassword("");
+                            }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleCreateAccount}
+                            disabled={isCreatingAccount || !accountPassword || accountPassword.length < 8}
+                            className="bg-accent hover:bg-accent/90"
+                        >
+                            {isCreatingAccount ? (
+                                <>
+                                    <Loader2 className="size-4 mr-2 animate-spin" />
+                                    Creating...
+                                </>
+                            ) : (
+                                <>
+                                    <UserPlus className="size-4 mr-2" />
+                                    Create Account
+                                </>
+                            )}
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>

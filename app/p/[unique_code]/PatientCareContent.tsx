@@ -108,7 +108,7 @@ export default function PatientCareContent({
                     </div>
                     <Badge variant="secondary" className="text-xs">
                         <Calendar className="h-3 w-3 mr-1" />
-                        Day {daysSinceProcedure}
+                        {daysSinceProcedure < 0 ? "Upcoming" : `Day ${daysSinceProcedure}`}
                     </Badge>
                 </div>
             </header>
@@ -123,7 +123,9 @@ export default function PatientCareContent({
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
                         <Clock className="h-4 w-4" />
                         <span>
-                            Day {daysSinceProcedure} of {template.duration_days}
+                            {daysSinceProcedure < 0
+                                ? "Upcoming procedure"
+                                : `Day ${daysSinceProcedure} of ${template.duration_days}`}
                         </span>
                     </div>
                 </div>

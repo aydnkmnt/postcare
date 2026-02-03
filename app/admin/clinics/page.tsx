@@ -15,7 +15,9 @@ import {
   Loader2,
   Users,
   Phone,
+  Plus,
 } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +50,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatDistanceToNow, format } from "date-fns";
 
@@ -81,6 +84,8 @@ export default function ClinicsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [planFilter, setPlanFilter] = useState("all");
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
+  const [isAddingCredits, setIsAddingCredits] = useState(false);
+  const [creditAmount, setCreditAmount] = useState(0);
 
   useEffect(() => {
     async function fetchClinics() {
@@ -99,6 +104,44 @@ export default function ClinicsPage() {
 
     fetchClinics();
   }, []);
+
+
+  async function handleAddCredits() {
+    if (!selectedClinic || creditAmount <= 0) return;
+
+    setIsAddingCredits(true);
+    try {
+      const response = await fetch(`/api/admin/clinics/${selectedClinic.id}/credits`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: creditAmount })
+      });
+
+      if (response.ok) {
+        // Update local state
+        const result = await response.json();
+
+        // Update the selected clinic
+        setSelectedClinic(prev => prev ? { ...prev, credits: result.newCredits } : null);
+
+        // Update the main list
+        setData(prev => prev ? {
+          ...prev,
+          clinics: prev.clinics.map(c =>
+            c.id === selectedClinic.id ? { ...c, credits: result.newCredits } : c
+          )
+        } : null);
+
+        setCreditAmount(0);
+        // We could show a success toast here
+      }
+    } catch (error) {
+      console.error('Failed to add credits:', error);
+    } finally {
+      setIsAddingCredits(false);
+    }
+  }
+
 
   if (isLoading) {
     return (
@@ -318,15 +361,6 @@ export default function ClinicsPage() {
                             <Eye className="size-4 mr-2" />
                             View Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Mail className="size-4 mr-2" />
-                            Send Email
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className="text-destructive">
-                            <Ban className="size-4 mr-2" />
-                            Suspend
-                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -362,11 +396,46 @@ export default function ClinicsPage() {
                   <p className="font-medium">{selectedClinic.phone || "Not provided"}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Credits</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted-foreground">Credits</p>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-6 text-xs" onClick={() => setCreditAmount(0)}>
+                          <Plus className="h-3 w-3 mr-1" /> Add
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Add Manual Credits</DialogTitle>
+                          <DialogDescription>
+                            Add credits to {selectedClinic.clinic_name}. These credits do not expire.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="py-4">
+                          <Label htmlFor="credits">Amount</Label>
+                          <Input
+                            id="credits"
+                            type="number"
+                            value={creditAmount}
+                            onChange={(e) => setCreditAmount(parseInt(e.target.value) || 0)}
+                            placeholder="Enter amount"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            onClick={handleAddCredits}
+                            disabled={isAddingCredits || creditAmount <= 0}
+                          >
+                            {isAddingCredits ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add Credits'}
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                   <p className="font-medium">{selectedClinic.credits}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className name="text-sm text-muted-foreground">Links Created</p>
+                  <p className="text-sm text-muted-foreground">Links Created</p>
                   <p className="font-medium">{selectedClinic.link_count || 0}</p>
                 </div>
                 <div className="space-y-1">

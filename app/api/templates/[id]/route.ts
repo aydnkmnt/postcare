@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/admin'
 
 interface RouteParams {
     params: Promise<{ id: string }>
@@ -28,7 +29,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
 }
 
-// PUT - Update template (authenticated users)
+// PUT - Update template (admin only)
 export async function PUT(request: Request, { params }: RouteParams) {
     try {
         const { id } = await params
@@ -37,6 +38,10 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
         if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (!isAdmin(user.email)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 
         const body = await request.json()
@@ -75,7 +80,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 }
 
-// DELETE - Deactivate template (authenticated users)
+// DELETE - Deactivate template (admin only)
 export async function DELETE(request: Request, { params }: RouteParams) {
     try {
         const { id } = await params
@@ -84,6 +89,10 @@ export async function DELETE(request: Request, { params }: RouteParams) {
 
         if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (!isAdmin(user.email)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 
         // Use service role client to bypass RLS for admin operations

@@ -57,7 +57,7 @@ export function HowItWorks() {
               <p className="mb-5 text-sm text-muted-foreground">
                 Build your own care templates for any procedure. Use our samples as starting points.
               </p>
-              
+
               {/* Template Builder Mockup */}
               <div className="rounded-2xl border border-border bg-background p-4 shadow-xl">
                 <div className="flex items-center justify-between mb-3">
@@ -71,7 +71,7 @@ export function HowItWorks() {
                     <Save className="h-3 w-3" /> Save
                   </button>
                 </div>
-                
+
                 <div className="space-y-2">
                   <div className="rounded-lg border border-[#2563EB] bg-[#2563EB]/5 px-3 py-2">
                     <label className="text-[9px] text-muted-foreground uppercase">Template Name</label>
@@ -79,7 +79,7 @@ export function HowItWorks() {
                       <FileText className="h-3 w-3 text-[#2563EB]" /> Botox Aftercare
                     </p>
                   </div>
-                  
+
                   <div className="rounded-lg border border-border px-3 py-2">
                     <label className="text-[9px] text-muted-foreground uppercase">Day 1 Instructions</label>
                     <div className="mt-1 space-y-1">
@@ -91,12 +91,12 @@ export function HowItWorks() {
                       </p>
                     </div>
                   </div>
-                  
+
                   <button type="button" className="w-full rounded-lg border border-dashed border-border py-2 text-[10px] text-muted-foreground hover:border-[#2563EB] hover:text-[#2563EB] transition-colors">
                     + Add Day 2 Instructions
                   </button>
                 </div>
-                
+
                 <div className="mt-3 flex items-center justify-between text-[10px] text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Sparkles className="h-3 w-3" /> Or start from sample
@@ -104,7 +104,7 @@ export function HowItWorks() {
                   <span className="text-[#2563EB]">7 days total</span>
                 </div>
               </div>
-              
+
               {/* Arrow for mobile */}
               <div className="lg:hidden flex justify-center mt-6">
                 <ArrowRight className="h-6 w-6 text-[#2563EB] rotate-90" />
@@ -125,7 +125,7 @@ export function HowItWorks() {
               <p className="mb-5 text-sm text-muted-foreground">
                 Pick a template and add patient details to generate a unique link instantly.
               </p>
-              
+
               {/* Mockup */}
               <div className="rounded-2xl border border-border bg-background p-4 shadow-xl">
                 <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Select Template</label>
@@ -141,14 +141,14 @@ export function HowItWorks() {
                     <span className="text-xs text-muted-foreground">Rhinoplasty Recovery</span>
                   </div>
                 </div>
-                
+
                 <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">Patient Details</label>
                 <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5">
                   <User className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm text-foreground">Sarah Mitchell</span>
                   <span className="ml-auto h-4 w-0.5 bg-[#2563EB] animate-pulse" />
                 </div>
-                
+
                 <div className="mt-2 flex items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 py-2.5">
                   <Phone className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm text-foreground">+1 (555) 123-4567</span>
@@ -159,7 +159,7 @@ export function HowItWorks() {
                   Generate Link
                 </button>
               </div>
-              
+
               {/* Arrow for mobile */}
               <div className="lg:hidden flex justify-center mt-6">
                 <ArrowRight className="h-6 w-6 text-[#2563EB] rotate-90" />
@@ -180,7 +180,7 @@ export function HowItWorks() {
               <p className="mb-5 text-sm text-muted-foreground">
                 One tap to share via WhatsApp, SMS, or email - whatever your patient prefers.
               </p>
-              
+
               {/* Mockup */}
               <div className="rounded-2xl border border-border bg-background p-4 shadow-xl">
                 <div className="rounded-xl bg-[#10B981]/10 p-3 border border-[#10B981]/20 mb-3">
@@ -196,7 +196,7 @@ export function HowItWorks() {
                     postcare.link/c/sarah-m7x2k
                   </p>
                 </div>
-                
+
                 <div className="rounded-xl bg-[#25D366]/10 p-3 border border-[#25D366]/20">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="h-8 w-8 rounded-full bg-[#25D366] flex items-center justify-center">
@@ -216,7 +216,7 @@ export function HowItWorks() {
                     </p>
                   </div>
                 </div>
-                
+
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <button type="button" className="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#25D366] py-2.5 text-white">
                     <MessageCircle className="h-4 w-4" />
@@ -232,7 +232,7 @@ export function HowItWorks() {
                   </button>
                 </div>
               </div>
-              
+
               {/* Arrow for mobile */}
               <div className="lg:hidden flex justify-center mt-6">
                 <ArrowRight className="h-6 w-6 text-[#2563EB] rotate-90" />
@@ -253,7 +253,7 @@ export function HowItWorks() {
               <p className="mb-5 text-sm text-muted-foreground">
                 Patient opens a professional, mobile-friendly care guide with daily instructions.
               </p>
-              
+
               {/* iPhone Mockup */}
               <div className="flex justify-center">
                 <div className="relative w-[180px]">
@@ -262,7 +262,7 @@ export function HowItWorks() {
                     <div className="rounded-[1.75rem] bg-gradient-to-b from-[#2563EB] to-[#1d4ed8] overflow-hidden">
                       {/* Notch */}
                       <div className="absolute top-[6px] left-1/2 -translate-x-1/2 w-16 h-4 bg-foreground rounded-b-xl z-10" />
-                      
+
                       {/* Screen content */}
                       <div className="pt-7 pb-3 px-2.5 min-h-[280px]">
                         {/* Status bar */}

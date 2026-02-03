@@ -33,7 +33,7 @@ export function Hero() {
               <span className="text-[#2563EB]">In One Link</span>
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              End WhatsApp chaos. Create your own templates, generate a link in 30 seconds, 
+              End WhatsApp chaos. Create your own templates, generate a link in 30 seconds,
               and track when patients read their care instructions.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
@@ -42,7 +42,7 @@ export function Hero() {
                   size="lg"
                   className="w-full sm:w-auto bg-[#10B981] text-white hover:bg-[#059669] px-8 py-6 text-base font-semibold shadow-lg"
                 >
-                  Get Started Now
+                  Start Today
                 </Button>
               </Link>
             </div>
@@ -187,7 +187,7 @@ export function Hero() {
                   <div className="relative rounded-[2rem] bg-gradient-to-b from-[#2563EB] to-[#1d4ed8] overflow-hidden">
                     {/* Notch */}
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-6 bg-foreground rounded-b-2xl z-10" />
-                    
+
                     {/* Screen content */}
                     <div className="pt-8 pb-4 px-3 min-h-[400px]">
                       {/* Status bar */}

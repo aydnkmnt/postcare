@@ -42,6 +42,16 @@ import {
 } from "@/components/ui/select";
 import { format, formatDistanceToNow } from "date-fns";
 
+function safeFormatDate(dateStr: string, formatStr: string): string {
+    try {
+        const date = new Date(dateStr)
+        if (isNaN(date.getTime())) return 'N/A'
+        return format(date, formatStr)
+    } catch {
+        return 'N/A'
+    }
+}
+
 interface LinkData {
   id: string;
   patient: string;
@@ -66,6 +76,7 @@ interface LinksData {
 export default function SentLinksPage() {
   const [data, setData] = useState<LinksData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
@@ -77,9 +88,12 @@ export default function SentLinksPage() {
         if (response.ok) {
           const result = await response.json();
           setData(result);
+        } else {
+          setError("Failed to load sent links. Please try again.");
         }
       } catch (error) {
         console.error("Failed to fetch links:", error);
+        setError("Failed to load sent links. Please try again.");
       } finally {
         setIsLoading(false);
       }
@@ -98,6 +112,16 @@ export default function SentLinksPage() {
     return (
       <div className="p-4 lg:p-6 flex items-center justify-center min-h-[400px]">
         <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 lg:p-6 flex flex-col items-center justify-center min-h-[400px]">
+        <p className="text-destructive font-medium mb-2">Something went wrong</p>
+        <p className="text-sm text-muted-foreground">{error}</p>
+        <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>Try Again</Button>
       </div>
     );
   }
@@ -256,7 +280,7 @@ export default function SentLinksPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">
-                      {format(new Date(link.sentAt), "MMM d, yyyy h:mm a")}
+                      {safeFormatDate(link.sentAt, "MMM d, yyyy h:mm a")}
                     </TableCell>
                     <TableCell className="pr-6 text-right">
                       <DropdownMenu>

@@ -58,8 +58,9 @@ const settingsNavItems = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-// Admin email list - only these users can access the admin panel
-const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
+// Admin emails are checked server-side via middleware and API routes.
+// This client-side check is a UX fallback only (not a security boundary).
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || process.env.ADMIN_EMAILS || "").split(",").map(e => e.trim().toLowerCase()).filter(Boolean);
 
 export default function AdminLayout({
   children,
@@ -73,24 +74,29 @@ export default function AdminLayout({
 
   useEffect(() => {
     async function checkAdmin() {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
 
-      if (!user) {
+        if (!user) {
+          router.replace("/login");
+          return;
+        }
+
+        const userEmail = user.email?.toLowerCase() || "";
+        if (ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.includes(userEmail)) {
+          setIsAdmin(true);
+        } else {
+          router.replace("/clinic");
+          return;
+        }
+      } catch (error) {
+        console.error("Admin check failed:", error);
         router.replace("/login");
         return;
+      } finally {
+        setIsLoading(false);
       }
-
-      const userEmail = user.email?.toLowerCase() || "";
-      if (ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.includes(userEmail)) {
-        setIsAdmin(true);
-      } else {
-        // Not an admin - redirect to clinic dashboard
-        router.replace("/clinic");
-        return;
-      }
-
-      setIsLoading(false);
     }
 
     checkAdmin();
@@ -105,7 +111,14 @@ export default function AdminLayout({
   }
 
   if (!isAdmin) {
-    return null;
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold text-foreground mb-2">Access Denied</h1>
+          <p className="text-muted-foreground">You do not have permission to access the admin panel.</p>
+        </div>
+      </div>
+    );
   }
 
   return (

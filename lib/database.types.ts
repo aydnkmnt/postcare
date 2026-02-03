@@ -15,28 +15,62 @@ export interface Database {
                     user_id: string
                     email: string
                     clinic_name: string
+                    phone: string | null
+                    plan: string
+                    status: string
                     credits: number
+                    last_active_at: string
                     created_at: string
                     updated_at: string
+                    website: string | null
+                    logo_url: string | null
+                    primary_color: string | null
+                    notify_link_viewed: boolean
+                    notify_weekly_summary: boolean
+                    notify_low_credits: boolean
+                    notify_product_updates: boolean
                 }
                 Insert: {
                     id?: string
                     user_id: string
                     email: string
                     clinic_name: string
+                    phone?: string | null
+                    plan?: string
+                    status?: string
                     credits?: number
+                    last_active_at?: string
                     created_at?: string
                     updated_at?: string
+                    website?: string | null
+                    logo_url?: string | null
+                    primary_color?: string | null
+                    notify_link_viewed?: boolean
+                    notify_weekly_summary?: boolean
+                    notify_low_credits?: boolean
+                    notify_product_updates?: boolean
                 }
                 Update: {
                     id?: string
                     user_id?: string
                     email?: string
                     clinic_name?: string
+                    phone?: string | null
+                    plan?: string
+                    status?: string
                     credits?: number
+                    last_active_at?: string
                     created_at?: string
                     updated_at?: string
+                    website?: string | null
+                    logo_url?: string | null
+                    primary_color?: string | null
+                    notify_link_viewed?: boolean
+                    notify_weekly_summary?: boolean
+                    notify_low_credits?: boolean
+                    notify_product_updates?: boolean
                 }
+                Relationships: []
             }
             links: {
                 Row: {
@@ -75,6 +109,22 @@ export interface Database {
                     created_at?: string
                     is_active?: boolean
                 }
+                Relationships: [
+                    {
+                        foreignKeyName: "links_clinic_id_fkey"
+                        columns: ["clinic_id"]
+                        isOneToOne: false
+                        referencedRelation: "clinics"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "links_template_id_fkey"
+                        columns: ["template_id"]
+                        isOneToOne: false
+                        referencedRelation: "templates"
+                        referencedColumns: ["id"]
+                    }
+                ]
             }
             templates: {
                 Row: {
@@ -107,6 +157,7 @@ export interface Database {
                     is_active?: boolean
                     created_at?: string
                 }
+                Relationships: []
             }
             transactions: {
                 Row: {
@@ -139,7 +190,86 @@ export interface Database {
                     status?: string
                     created_at?: string
                 }
+                Relationships: [
+                    {
+                        foreignKeyName: "transactions_clinic_id_fkey"
+                        columns: ["clinic_id"]
+                        isOneToOne: false
+                        referencedRelation: "clinics"
+                        referencedColumns: ["id"]
+                    }
+                ]
             }
+            clinic_applications: {
+                Row: {
+                    id: string
+                    clinic_name: string
+                    contact_name: string
+                    email: string
+                    phone: string
+                    website: string
+                    social_media: string | null
+                    patients_per_month: string
+                    selected_package: string
+                    status: string
+                    notes: string | null
+                    created_at: string
+                    reviewed_at: string | null
+                    reviewed_by: string | null
+                }
+                Insert: {
+                    id?: string
+                    clinic_name: string
+                    contact_name: string
+                    email: string
+                    phone: string
+                    website: string
+                    social_media?: string | null
+                    patients_per_month: string
+                    selected_package: string
+                    status?: string
+                    notes?: string | null
+                    created_at?: string
+                    reviewed_at?: string | null
+                    reviewed_by?: string | null
+                }
+                Update: {
+                    id?: string
+                    clinic_name?: string
+                    contact_name?: string
+                    email?: string
+                    phone?: string
+                    website?: string
+                    social_media?: string | null
+                    patients_per_month?: string
+                    selected_package?: string
+                    status?: string
+                    notes?: string | null
+                    created_at?: string
+                    reviewed_at?: string | null
+                    reviewed_by?: string | null
+                }
+                Relationships: []
+            }
+        }
+        Views: {
+            [_ in never]: never
+        }
+        Functions: {
+            increment_link_view: {
+                Args: { link_code: string }
+                Returns: undefined
+            }
+            deduct_credit: {
+                Args: { p_clinic_id: string }
+                Returns: number
+            }
+        }
+        Enums: {
+            [_ in never]: never
+        }
+        CompositeTypes: {
+            [_ in never]: never
         }
     }
 }
@@ -149,6 +279,7 @@ export type Clinic = Database['public']['Tables']['clinics']['Row']
 export type Link = Database['public']['Tables']['links']['Row']
 export type Template = Database['public']['Tables']['templates']['Row']
 export type Transaction = Database['public']['Tables']['transactions']['Row']
+export type ClinicApplication = Database['public']['Tables']['clinic_applications']['Row']
 
 // Template content types
 export interface TemplateContent {

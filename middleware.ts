@@ -43,15 +43,18 @@ export async function middleware(request: NextRequest) {
 
     // Protect /admin routes - only allow specific admin emails
     if (request.nextUrl.pathname.startsWith('/admin')) {
-        const adminEmails = process.env.ADMIN_EMAILS?.split(',') || []
-
         if (!user) {
             const url = request.nextUrl.clone()
             url.pathname = '/login'
             return NextResponse.redirect(url)
         }
 
-        if (!adminEmails.includes(user.email || '')) {
+        const adminEmails = (process.env.ADMIN_EMAILS || '')
+            .split(',')
+            .map(e => e.trim().toLowerCase())
+            .filter(Boolean)
+
+        if (!adminEmails.includes((user.email || '').trim().toLowerCase())) {
             const url = request.nextUrl.clone()
             url.pathname = '/clinic' // Redirect non-admins to clinic dashboard
             return NextResponse.redirect(url)
@@ -80,6 +83,6 @@ export const config = {
          * - public folder
          * - api routes (handled separately)
          */
-        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|api/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }

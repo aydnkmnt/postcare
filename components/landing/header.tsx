@@ -26,6 +26,8 @@ export function Header() {
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user)
       setIsLoading(false)
+    }).catch(() => {
+      setIsLoading(false)
     })
 
     // Listen for auth changes
@@ -86,7 +88,7 @@ export function Header() {
                   className="bg-[#10B981] text-white hover:bg-[#059669]"
                   asChild
                 >
-                  <Link href="/signup">Start Free</Link>
+                  <Link href="/signup">Start Today</Link>
                 </Button>
               </>
             )}
@@ -142,7 +144,7 @@ export function Header() {
                       className="bg-[#10B981] text-white hover:bg-[#059669]"
                       asChild
                     >
-                      <Link href="/signup">Start Free</Link>
+                      <Link href="/signup">Start Today</Link>
                     </Button>
                   </>
                 )}

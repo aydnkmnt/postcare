@@ -276,13 +276,13 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             )}
 
             {/* Timeline */}
-            {content.timeline?.length > 0 && (
+            {(content.timeline?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-lg">Recovery Timeline</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        {content.timeline.map((entry, index) => (
+                        {content.timeline?.map((entry, index) => (
                             <div
                                 key={index}
                                 className={`p-4 rounded-lg border ${entry.isHighlight
@@ -317,7 +317,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
 
             {/* Do's and Don'ts */}
             <div className="grid gap-4 md:grid-cols-2">
-                {content.dos?.length > 0 && (
+                {(content.dos?.length ?? 0) > 0 && (
                     <Card className="border-accent/30">
                         <CardHeader className="pb-3">
                             <CardTitle className="text-lg flex items-center gap-2 text-accent">
@@ -327,7 +327,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                         </CardHeader>
                         <CardContent>
                             <ul className="space-y-2">
-                                {content.dos.map((item, i) => (
+                                {content.dos?.map((item, i) => (
                                     <li key={i} className="flex items-start gap-2 text-sm">
                                         <CheckCircle2 className="size-4 text-accent mt-0.5 flex-shrink-0" />
                                         <span>{item}</span>
@@ -338,7 +338,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                     </Card>
                 )}
 
-                {content.donts?.length > 0 && (
+                {(content.donts?.length ?? 0) > 0 && (
                     <Card className="border-destructive/30">
                         <CardHeader className="pb-3">
                             <CardTitle className="text-lg flex items-center gap-2 text-destructive">
@@ -348,7 +348,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                         </CardHeader>
                         <CardContent>
                             <ul className="space-y-2">
-                                {content.donts.map((item, i) => (
+                                {content.donts?.map((item, i) => (
                                     <li key={i} className="flex items-start gap-2 text-sm">
                                         <XCircle className="size-4 text-destructive mt-0.5 flex-shrink-0" />
                                         <span>{item}</span>
@@ -361,7 +361,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             </div>
 
             {/* Medications */}
-            {content.medications?.length > 0 && (
+            {(content.medications?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -370,7 +370,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {content.medications.map((med, i) => (
+                        {content.medications?.map((med, i) => (
                             <div key={i} className="p-3 rounded-lg border">
                                 <h4 className="font-semibold">{med.name}</h4>
                                 <div className="grid grid-cols-2 gap-2 text-sm mt-2">
@@ -386,7 +386,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             )}
 
             {/* Warnings */}
-            {content.warnings?.length > 0 && (
+            {(content.warnings?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -395,7 +395,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {content.warnings.map((warning, i) => (
+                        {content.warnings?.map((warning, i) => (
                             <div key={i} className={`p-3 rounded-lg border ${getSeverityColor(warning.severity)}`}>
                                 <div className="flex items-start gap-3">
                                     <AlertTriangle className="size-5 mt-0.5 flex-shrink-0" />
@@ -414,7 +414,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             )}
 
             {/* Nutrition */}
-            {content.nutrition?.length > 0 && (
+            {(content.nutrition?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -424,7 +424,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                     </CardHeader>
                     <CardContent>
                         <Accordion type="single" collapsible className="w-full">
-                            {content.nutrition.map((item, i) => (
+                            {content.nutrition?.map((item, i) => (
                                 <AccordionItem key={i} value={`nutrition-${i}`}>
                                     <AccordionTrigger>{item.category}</AccordionTrigger>
                                     <AccordionContent>
@@ -455,7 +455,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             )}
 
             {/* Checkups */}
-            {content.checkups?.length > 0 && (
+            {(content.checkups?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -464,7 +464,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {content.checkups.map((checkup, i) => (
+                        {content.checkups?.map((checkup, i) => (
                             <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
                                 <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary font-bold">
                                     {checkup.day}
@@ -483,7 +483,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
             )}
 
             {/* FAQs */}
-            {content.faqs?.length > 0 && (
+            {(content.faqs?.length ?? 0) > 0 && (
                 <Card>
                     <CardHeader className="pb-3">
                         <CardTitle className="text-lg flex items-center gap-2">
@@ -493,7 +493,7 @@ export default function TemplatePreviewPage({ params }: PageProps) {
                     </CardHeader>
                     <CardContent>
                         <Accordion type="single" collapsible className="w-full">
-                            {content.faqs.map((faq, i) => (
+                            {content.faqs?.map((faq, i) => (
                                 <AccordionItem key={i} value={`faq-${i}`}>
                                     <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
                                     <AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent>

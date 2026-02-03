@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -54,6 +55,24 @@ export default function ClinicLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [clinicName, setClinicName] = useState("My Clinic");
+  const [credits, setCredits] = useState<number | null>(null);
+
+  useEffect(() => {
+    async function fetchClinicInfo() {
+      try {
+        const response = await fetch("/api/clinic/dashboard");
+        if (response.ok) {
+          const result = await response.json();
+          if (result.clinicName) setClinicName(result.clinicName);
+          if (result.stats?.creditsLeft !== undefined) setCredits(result.stats.creditsLeft);
+        }
+      } catch (error) {
+        console.error("Failed to fetch clinic info:", error);
+      }
+    }
+    fetchClinicInfo();
+  }, []);
 
   return (
     <SidebarProvider>
@@ -109,15 +128,15 @@ export default function ClinicLayout({
             <div className="flex items-center gap-3">
               <Avatar className="size-8">
                 <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                  BC
+                  {clinicName.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-foreground">
-                  Beauty Clinic
+                  {clinicName}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  42 credits left
+                  {credits !== null ? `${credits} credits left` : "Loading..."}
                 </span>
               </div>
             </div>
@@ -165,7 +184,7 @@ export default function ClinicLayout({
             </Button>
             <Avatar className="size-8 md:hidden">
               <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                BC
+                {clinicName.substring(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
           </div>

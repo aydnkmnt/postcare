@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 
-// Generate 8-character alphanumeric code
+// Generate 8-character alphanumeric code using crypto
 function generateUniqueCode(): string {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
-    let code = ''
-    for (let i = 0; i < 8; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length))
-    }
-    return code
+    const array = new Uint8Array(8)
+    crypto.getRandomValues(array)
+    return Array.from(array, (byte) => chars[byte % chars.length]).join('')
 }
 
 export async function POST(request: Request) {
@@ -36,7 +35,7 @@ export async function POST(request: Request) {
             )
         }
 
-        // 3. Get the clinic and check credits
+        // 3. Get the clinic
         const { data: clinic, error: clinicError } = await supabase
             .from('clinics')
             .select('id, credits')
@@ -57,7 +56,24 @@ export async function POST(request: Request) {
             )
         }
 
-        // 4. Generate unique code (with retry for collisions)
+        // 4. Atomically deduct credit using RPC to prevent race conditions
+        const serviceClient = createServiceClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.SUPABASE_SERVICE_ROLE_KEY!
+        )
+
+        const { data: remainingCredits, error: deductError } = await serviceClient
+            .rpc('deduct_credit', { p_clinic_id: clinic.id })
+
+        if (deductError) {
+            console.error('Credit deduction error:', deductError)
+            return NextResponse.json(
+                { error: 'Insufficient credits. Please purchase more credits to create links.' },
+                { status: 402 }
+            )
+        }
+
+        // 5. Generate unique code (with retry for collisions)
         let uniqueCode = generateUniqueCode()
         let attempts = 0
         const maxAttempts = 5
@@ -76,13 +92,19 @@ export async function POST(request: Request) {
         }
 
         if (attempts >= maxAttempts) {
+            // Refund the credit since we couldn't create the link
+            await serviceClient
+                .from('clinics')
+                .update({ credits: remainingCredits + 1 })
+                .eq('id', clinic.id)
+
             return NextResponse.json(
                 { error: 'Failed to generate unique code. Please try again.' },
                 { status: 500 }
             )
         }
 
-        // 5. Create the link
+        // 6. Create the link
         const { data: link, error: linkError } = await supabase
             .from('links')
             .insert({
@@ -97,21 +119,16 @@ export async function POST(request: Request) {
 
         if (linkError) {
             console.error('Link creation error:', linkError)
+            // Refund the credit since link creation failed
+            await serviceClient
+                .from('clinics')
+                .update({ credits: remainingCredits + 1 })
+                .eq('id', clinic.id)
+
             return NextResponse.json(
                 { error: 'Failed to create link' },
                 { status: 500 }
             )
-        }
-
-        // 6. Decrement credits
-        const { error: updateError } = await supabase
-            .from('clinics')
-            .update({ credits: clinic.credits - 1 })
-            .eq('id', clinic.id)
-
-        if (updateError) {
-            console.error('Credit update error:', updateError)
-            // Link was created, so don't fail - just log the error
         }
 
         // 7. Return success with link URL
@@ -126,7 +143,7 @@ export async function POST(request: Request) {
                 url: linkUrl,
                 patient_name,
             },
-            credits_remaining: clinic.credits - 1,
+            credits_remaining: remainingCredits,
         })
 
     } catch (error) {

@@ -47,11 +47,11 @@ export default function LoginPage() {
     }
 
     return (
-        <Card>
-            <CardHeader className="space-y-1">
+        <Card className="shadow-lg">
+            <CardHeader className="space-y-1 text-center">
                 <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
                 <CardDescription>
-                    Enter your email and password to access your dashboard
+                    Enter your credentials to access your clinic dashboard
                 </CardDescription>
             </CardHeader>
             <form onSubmit={handleSubmit}>
@@ -91,7 +91,7 @@ export default function LoginPage() {
                     </div>
                 </CardContent>
 
-                <CardFooter className="flex flex-col gap-4">
+                <CardFooter className="flex flex-col gap-4 pt-2">
                     <Button
                         type="submit"
                         className="w-full bg-[#2563EB] hover:bg-[#1d4ed8]"
@@ -108,9 +108,9 @@ export default function LoginPage() {
                     </Button>
 
                     <p className="text-sm text-muted-foreground text-center">
-                        Don&apos;t have an account?{" "}
+                        Need an account?{" "}
                         <Link href="/signup" className="text-[#2563EB] hover:underline font-medium">
-                            Sign up for free
+                            Apply for access
                         </Link>
                     </p>
                 </CardFooter>

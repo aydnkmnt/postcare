@@ -65,6 +65,7 @@ interface DashboardData {
 export default function ClinicDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
   useEffect(() => {
@@ -74,9 +75,12 @@ export default function ClinicDashboard() {
         if (response.ok) {
           const result = await response.json();
           setData(result);
+        } else {
+          setError("Failed to load dashboard data. Please try again.");
         }
       } catch (error) {
         console.error("Failed to fetch dashboard:", error);
+        setError("Failed to load dashboard data. Please try again.");
       } finally {
         setIsLoading(false);
       }
@@ -95,6 +99,16 @@ export default function ClinicDashboard() {
     return (
       <div className="p-4 lg:p-6 flex items-center justify-center min-h-[400px]">
         <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-4 lg:p-6 flex flex-col items-center justify-center min-h-[400px]">
+        <p className="text-destructive font-medium mb-2">Something went wrong</p>
+        <p className="text-sm text-muted-foreground">{error}</p>
+        <Button variant="outline" className="mt-4" onClick={() => window.location.reload()}>Try Again</Button>
       </div>
     );
   }

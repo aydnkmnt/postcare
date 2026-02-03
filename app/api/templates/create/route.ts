@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
+import { isAdmin } from '@/lib/admin'
 
-// POST - Create new template (authenticated users)
+// POST - Create new template (admin only)
 export async function POST(request: Request) {
     try {
         const supabase = await createClient()
@@ -10,6 +11,10 @@ export async function POST(request: Request) {
 
         if (!user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
+        if (!isAdmin(user.email)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 
         const body = await request.json()

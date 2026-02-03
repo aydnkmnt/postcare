@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -54,10 +55,10 @@ export default function SignupPage() {
       if (response.ok) {
         setIsSubmitted(true)
       } else {
-        alert('Failed to submit application. Please try again.')
+        toast.error('Failed to submit application. Please try again.')
       }
     } catch {
-      alert('An error occurred. Please try again.')
+      toast.error('An error occurred. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -156,13 +157,10 @@ export default function SignupPage() {
         {/* Trust Badges */}
         <div className="mb-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-[#2563EB]" />
-            <span>HIPAA Compliant</span>
+
+
           </div>
-          <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-[#2563EB]" />
-            <span>500+ Clinics Trust Us</span>
-          </div>
+
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#2563EB]" />
             <span>Setup in 24 Hours</span>

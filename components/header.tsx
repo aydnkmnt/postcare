@@ -52,7 +52,7 @@ export function Header() {
                 size="sm"
                 className="bg-[#10B981] text-white hover:bg-[#059669]"
               >
-                Start Free
+                Start Today
               </Button>
             </Link>
           </div>
@@ -96,7 +96,7 @@ export function Header() {
                     size="sm"
                     className="w-full bg-[#10B981] text-white hover:bg-[#059669]"
                   >
-                    Start Free
+                    Start Today
                   </Button>
                 </Link>
               </div>
