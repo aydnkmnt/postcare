@@ -193,7 +193,7 @@ export function HowItWorks() {
                     </button>
                   </div>
                   <p className="text-xs font-mono text-[#10B981]/80 truncate">
-                    postcare.link/c/sarah-m7x2k
+                    postcare.link/p/m7x2k
                   </p>
                 </div>
 
@@ -212,7 +212,7 @@ export function HowItWorks() {
                       Hi Sarah! Here are your post-treatment care instructions:
                     </p>
                     <p className="mt-2 text-[11px] font-medium text-[#2563EB]">
-                      postcare.link/c/sarah-m7x2k
+                      postcare.link/p/m7x2k
                     </p>
                   </div>
                 </div>

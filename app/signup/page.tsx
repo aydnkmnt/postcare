@@ -21,9 +21,9 @@ const patientOptions = [
 ]
 
 const packageOptions = [
-  { value: "starter", label: "50 links", price: "$49", monthly: "/mo" },
-  { value: "professional", label: "100 links", price: "$79", monthly: "/mo", popular: true },
-  { value: "clinic", label: "200 links", price: "$129", monthly: "/mo" },
+  { value: "starter", label: "50 links", price: "$29", description: "Perfect to try it out" },
+  { value: "professional", label: "150 links", price: "$59", description: "Most popular choice", popular: true },
+  { value: "clinic", label: "400 links", price: "$99", description: "For high-volume clinics" },
 ]
 
 export default function SignupPage() {
@@ -344,9 +344,9 @@ export default function SignupPage() {
                         )}
                         <span className="text-2xl font-bold text-foreground">
                           {option.price}
-                          <span className="text-sm font-normal text-muted-foreground">{option.monthly}</span>
                         </span>
-                        <span className="mt-1 text-sm text-muted-foreground">{option.label}</span>
+                        <span className="mt-1 text-sm font-medium text-foreground">{option.label}</span>
+                        <span className="mt-0.5 text-xs text-muted-foreground">{option.description}</span>
                       </label>
                     ))}
                   </RadioGroup>

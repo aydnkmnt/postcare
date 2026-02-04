@@ -25,6 +25,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { createClient } from "@/lib/supabase/client";
+import { BuyCreditsModal } from "@/components/buy-credits-modal";
 
 interface Clinic {
   id: string;
@@ -80,6 +81,7 @@ export default function SettingsPage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showBuyCredits, setShowBuyCredits] = useState(false);
 
   useEffect(() => {
     fetchSettings();
@@ -306,7 +308,7 @@ export default function SettingsPage() {
     const plans: Record<string, { name: string; price: string; links: string }> = {
       starter: { name: "Starter Plan", price: "$29", links: "50 links" },
       professional: { name: "Professional Plan", price: "$59", links: "150 links" },
-      enterprise: { name: "Enterprise Plan", price: "$149", links: "500 links" },
+      clinic: { name: "Clinic Plan", price: "$99", links: "400 links" },
     };
     return plans[plan] || plans.starter;
   };
@@ -556,7 +558,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <Button className="w-full sm:w-auto">Buy More Credits</Button>
+              <Button className="w-full sm:w-auto" onClick={() => setShowBuyCredits(true)}>Buy More Credits</Button>
             </CardContent>
           </Card>
 
@@ -788,6 +790,7 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} />
     </div>
   );
 }

@@ -52,7 +52,7 @@ const steps = [
             </button>
           </div>
           <p className="mt-1 text-xs font-medium text-[#10B981] break-all">
-            postcare.link/c/sarah-m7x2k
+            postcare.link/p/m7x2k
           </p>
         </div>
       </div>
@@ -74,7 +74,7 @@ const steps = [
               Hi Sarah! Here are your post-treatment care instructions:
             </p>
             <p className="mt-2 text-xs font-medium text-[#2563EB]">
-              postcare.link/c/sarah-m7x2k
+              postcare.link/p/m7x2k
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
               Please read carefully and reach out if you have questions.

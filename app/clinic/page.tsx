@@ -36,6 +36,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { formatDistanceToNow } from "date-fns";
+import { toast } from "sonner";
+import { BuyCreditsModal } from "@/components/buy-credits-modal";
 
 interface DashboardData {
   stats: {
@@ -67,6 +69,20 @@ export default function ClinicDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [showBuyCredits, setShowBuyCredits] = useState(false);
+
+  // Handle payment redirect from Stripe
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+    if (payment === "success") {
+      toast.success("Payment successful! Your credits have been added.");
+      window.history.replaceState(null, "", "/clinic");
+    } else if (payment === "cancelled") {
+      toast.info("Payment was cancelled.");
+      window.history.replaceState(null, "", "/clinic");
+    }
+  }, []);
 
   useEffect(() => {
     async function fetchDashboard() {
@@ -359,7 +375,12 @@ export default function ClinicDashboard() {
                 <p className="text-xs text-muted-foreground">
                   {data?.stats.creditsLeft || 0} credits remaining
                 </p>
-                <Button variant="outline" size="sm" className="w-full">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setShowBuyCredits(true)}
+                >
                   Buy More Credits
                 </Button>
               </div>
@@ -367,6 +388,7 @@ export default function ClinicDashboard() {
           </Card>
         </div>
       </div>
+      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} />
     </div>
   );
 }
