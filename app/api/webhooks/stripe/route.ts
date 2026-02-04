@@ -91,7 +91,10 @@ export async function POST(request: Request) {
         if (clinic) {
             const { error: creditError } = await supabase
                 .from('clinics')
-                .update({ credits: clinic.credits + credits })
+                .update({
+                    credits: clinic.credits + credits,
+                    last_purchase_plan: packageName
+                })
                 .eq('id', clinicId)
 
             if (creditError) {

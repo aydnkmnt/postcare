@@ -43,6 +43,7 @@ interface Clinic {
   notify_low_credits: boolean;
   notify_product_updates: boolean;
   created_at: string;
+  last_purchase_plan: string | null;
 }
 
 interface Transaction {
@@ -305,12 +306,12 @@ export default function SettingsPage() {
   };
 
   const getPlanDetails = (plan: string) => {
-    const plans: Record<string, { name: string; price: string; links: string }> = {
-      starter: { name: "Starter Plan", price: "$29", links: "50 links" },
-      professional: { name: "Professional Plan", price: "$59", links: "150 links" },
-      clinic: { name: "Clinic Plan", price: "$99", links: "400 links" },
+    const plans: Record<string, { name: string; price: string; credits: number }> = {
+      starter: { name: "Starter", price: "$29", credits: 50 },
+      professional: { name: "Professional", price: "$59", credits: 150 },
+      clinic: { name: "Clinic", price: "$99", credits: 400 },
     };
-    return plans[plan] || plans.starter;
+    return plans[plan] || null;
   };
 
   if (isLoading) {
@@ -329,7 +330,9 @@ export default function SettingsPage() {
     );
   }
 
-  const planDetails = getPlanDetails(clinic.plan);
+  const planDetails = clinic.last_purchase_plan
+    ? getPlanDetails(clinic.last_purchase_plan)
+    : null;
 
   return (
     <div className="p-4 lg:p-6 space-y-6">
@@ -515,50 +518,53 @@ export default function SettingsPage() {
         <TabsContent value="billing" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Current Plan</CardTitle>
+              <CardTitle className="text-lg">Credits & Billing</CardTitle>
+              <CardDescription>
+                Manage your credit balance and purchase history
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 rounded-lg border border-border bg-muted/50">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-medium text-foreground">
-                      {planDetails.name}
-                    </h3>
-                    <Badge className={clinic.status === "active" ? "bg-accent" : "bg-yellow-500"}>
-                      {clinic.status === "active" ? "Active" : clinic.status}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {planDetails.links} per purchase
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-semibold text-foreground">{planDetails.price}</p>
-                  <p className="text-sm text-muted-foreground">per package</p>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="p-4 rounded-lg border border-border">
                   <p className="text-sm text-muted-foreground">
                     Credits Remaining
                   </p>
                   <p className="text-2xl font-semibold text-foreground">
-                    {clinic.credits}{" "}
-                    <span className="text-sm font-normal text-muted-foreground">
-                      credits
+                    {clinic.credits}
+                    <span className="text-sm font-normal text-muted-foreground ml-1">
+                      / 400
                     </span>
                   </p>
                 </div>
                 <div className="p-4 rounded-lg border border-border">
+                  <p className="text-sm text-muted-foreground">Last Purchased Plan</p>
+                  {planDetails ? (
+                    <p className="text-2xl font-semibold text-foreground">
+                      {planDetails.name}
+                      <span className="text-sm font-normal text-muted-foreground ml-1">
+                        {planDetails.credits} credits &middot; {planDetails.price}
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="text-lg font-medium text-muted-foreground">
+                      No purchases yet
+                    </p>
+                  )}
+                </div>
+                <div className="p-4 rounded-lg border border-border">
                   <p className="text-sm text-muted-foreground">Account Status</p>
-                  <p className="text-2xl font-semibold text-foreground capitalize">
-                    {clinic.status}
-                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge className={clinic.status === "active" ? "bg-accent" : "bg-yellow-500"}>
+                      {clinic.status === "active" ? "Active" : clinic.status}
+                    </Badge>
+                  </div>
                 </div>
               </div>
 
-              <Button className="w-full sm:w-auto" onClick={() => setShowBuyCredits(true)}>Buy More Credits</Button>
+              <Button className="w-full sm:w-auto" onClick={() => setShowBuyCredits(true)}>
+                <CreditCard className="size-4 mr-2" />
+                Buy More Credits
+              </Button>
             </CardContent>
           </Card>
 
@@ -790,7 +796,7 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
-      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} />
+      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} currentCredits={clinic?.credits || 0} />
     </div>
   );
 }

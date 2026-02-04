@@ -19,13 +19,16 @@ export async function POST(request: Request) {
         // Get clinic for this user
         const { data: clinic } = await supabase
             .from('clinics')
-            .select('id, clinic_name, email')
+            .select('id, clinic_name, email, credits')
             .eq('user_id', user.id)
             .single()
 
         if (!clinic) {
             return NextResponse.json({ error: 'Clinic not found' }, { status: 404 })
         }
+
+        const currentCredits = clinic.credits || 0
+        const CREDIT_LIMIT = 400
 
         const body = await request.json()
         const packageKey = body.package as PackageKey
@@ -35,6 +38,29 @@ export async function POST(request: Request) {
         }
 
         const pkg = CREDIT_PACKAGES[packageKey]
+        const newTotal = currentCredits + pkg.credits
+
+        // Enforce 400 credit maximum
+        if (currentCredits >= CREDIT_LIMIT) {
+            return NextResponse.json({
+                error: 'Credit limit reached',
+                message: 'You have reached the maximum credit limit of 400. Please use your existing credits before purchasing more.',
+                currentCredits,
+                limit: CREDIT_LIMIT
+            }, { status: 400 })
+        }
+
+        if (newTotal > CREDIT_LIMIT) {
+            const maxPurchasable = CREDIT_LIMIT - currentCredits
+            return NextResponse.json({
+                error: 'Purchase exceeds credit limit',
+                message: `You currently have ${currentCredits} credits. This purchase would give you ${newTotal} credits, exceeding the ${CREDIT_LIMIT} credit limit. You can purchase up to ${maxPurchasable} more credits.`,
+                currentCredits,
+                requestedCredits: pkg.credits,
+                maxPurchasable,
+                limit: CREDIT_LIMIT
+            }, { status: 400 })
+        }
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
         const session = await stripe.checkout.sessions.create({

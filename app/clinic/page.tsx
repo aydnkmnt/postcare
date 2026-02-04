@@ -388,7 +388,7 @@ export default function ClinicDashboard() {
           </Card>
         </div>
       </div>
-      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} />
+      <BuyCreditsModal open={showBuyCredits} onOpenChange={setShowBuyCredits} currentCredits={data?.stats.creditsLeft || 0} />
     </div>
   );
 }
