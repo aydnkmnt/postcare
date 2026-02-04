@@ -9,7 +9,7 @@ const faqs = [
   {
     question: "Do I need any technical skills to use Postcare?",
     answer:
-      "Not at all. If you can send a WhatsApp message, you can use Postcare. Our interface is designed to be simple and intuitive. Most users send their first care link within 2 minutes of signing up.",
+      "Not at all. If you can send a WhatsApp message, you can use Postcare. Our aftercare platform is designed to be simple and intuitive. Most clinics send their first post-care link within 2 minutes of signing up.",
   },
   {
     question: "Do credits expire?",
@@ -19,12 +19,12 @@ const faqs = [
   {
     question: "Is my patient data secure?",
     answer:
-      "Yes. All patient data is encrypted with 256-bit encryption both at rest and in transit. We take data protection seriously to ensure your patients' information is always secure.",
+      "Yes. We don't store patient medical information—just names and contact details needed to personalize links. Data is encrypted and links can be set to expire.",
   },
   {
-    question: "How do I create templates?",
+    question: "How do I create aftercare templates?",
     answer:
-      "You create your own templates using our simple editor. Write instructions for any procedure - Botox, fillers, rhinoplasty, peels, or anything else. We provide sample templates as inspiration to help you get started quickly.",
+      "You create your own post-care templates using our simple editor. Write aftercare instructions for any procedure - Botox, fillers, rhinoplasty, peels, or anything else. We provide sample templates as inspiration to help you get started quickly.",
   },
   {
     question: "How does view tracking work?",
@@ -32,9 +32,9 @@ const faqs = [
       "When you generate a link, you can see in your dashboard when the patient opens it, how long they spent reading, and which sections they viewed. This helps you follow up with patients who haven't read their instructions.",
   },
   {
-    question: "Can I customize the instructions with my clinic branding?",
+    question: "Can I customize the aftercare instructions with my clinic branding?",
     answer:
-      "Yes, all plans include custom branding. Add your clinic logo, colors, and contact information to every care guide you send.",
+      "Yes, all plans include custom branding. Add your aesthetic clinic logo, colors, and contact information to every post-care guide you send.",
   },
 ]
 

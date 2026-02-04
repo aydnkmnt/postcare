@@ -3,33 +3,33 @@ import { FileText, Smartphone, Eye, Zap, Lock, MessageCircle } from "lucide-reac
 const features = [
   {
     icon: FileText,
-    title: "Create Your Own Templates",
-    description: "Build custom care guides for any procedure. Start from scratch or use our samples as inspiration.",
+    title: "Create Your Own Aftercare Templates",
+    description: "Build custom post-care guides for any procedure - Botox, fillers, rhinoplasty, and more. Start from scratch or use our samples.",
   },
   {
     icon: Smartphone,
-    title: "Mobile-First Design",
-    description: "Beautiful on any device. Patients can read instructions anywhere, anytime.",
+    title: "Mobile-First Patient Pages",
+    description: "Beautiful on any device. Patients can read their aftercare instructions anywhere, anytime - no app download needed.",
   },
   {
     icon: Eye,
-    title: "View Tracking",
-    description: "Know exactly when patients open their care guide. Follow up if they haven't.",
+    title: "View Tracking & Analytics",
+    description: "Know exactly when patients open their care guide and which sections they read. Follow up if they haven't viewed instructions.",
   },
   {
     icon: Zap,
     title: "2-Minute Setup",
-    description: "Sign up and send your first link in under 2 minutes. Zero technical skills needed.",
+    description: "Sign up and send your first post-care link in under 2 minutes. Zero technical skills needed.",
   },
   {
     icon: Lock,
-    title: "Secure & Private",
-    description: "Patient data encrypted at rest and in transit. Your clinic data stays protected.",
+    title: "Secure Patient Data",
+    description: "Patient data encrypted at rest and in transit. Your aesthetic clinic data stays protected and GDPR compliant.",
   },
   {
     icon: MessageCircle,
-    title: "WhatsApp Integration",
-    description: "Share directly through the channels your patients already use every day.",
+    title: "WhatsApp, SMS & Email Sharing",
+    description: "Share aftercare instructions directly through the channels your patients already use every day.",
   },
 ]
 
@@ -39,10 +39,10 @@ export function Features() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Features That Save You Time
+            Post-Care Features That Save You Time
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Everything you need to deliver exceptional post-care communication.
+            Everything your aesthetic clinic needs to deliver exceptional patient aftercare communication.
           </p>
         </div>
 

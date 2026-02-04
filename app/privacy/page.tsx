@@ -255,7 +255,6 @@ export default function PrivacyPage() {
                             <h2>7. Data Security</h2>
                             <p>We implement appropriate technical and organizational measures to protect personal data against unauthorized access, alteration, disclosure, or destruction. These measures include:</p>
                             <ul className="list-disc pl-6 space-y-2">
-                                <li>256-bit SSL/TLS encryption for all data in transit between your device and our servers.</li>
                                 <li>Industry-standard security measures.</li>
                                 <li>Row-level security policies ensuring that each Clinic account can only access its own data.</li>
                                 <li>Secure password hashing using industry-standard algorithms.</li>

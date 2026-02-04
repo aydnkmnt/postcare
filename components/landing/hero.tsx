@@ -33,8 +33,8 @@ export function Hero() {
               <span className="text-[#2563EB]">In One Link</span>
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              End WhatsApp chaos. Create your own templates, generate a link in 30 seconds,
-              and track when patients read their care instructions.
+              End WhatsApp chaos. Create your own aftercare templates, generate a link in 30 seconds,
+              and track when patients read their post-care instructions. Built for aesthetic clinics.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link href="/signup">

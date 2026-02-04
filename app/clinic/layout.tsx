@@ -39,7 +39,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+
 import { Separator } from "@/components/ui/separator";
 
 const navItems = [
@@ -176,11 +176,8 @@ export default function ClinicLayout({
             <Separator orientation="vertical" className="h-6 md:hidden" />
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="relative">
+            <Button variant="ghost" size="icon">
               <Bell className="size-5" />
-              <Badge className="absolute -top-1 -right-1 size-5 p-0 flex items-center justify-center text-[10px]">
-                2
-              </Badge>
             </Button>
             <Avatar className="size-8 md:hidden">
               <AvatarFallback className="bg-primary/10 text-primary text-xs">

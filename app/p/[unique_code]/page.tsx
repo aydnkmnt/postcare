@@ -10,13 +10,14 @@ export default async function PatientPage({ params }: PageProps) {
     const { unique_code } = await params;
     const supabase = await createClient();
 
-    // Fetch link with template data
+    // Fetch link with template and clinic data
     const { data: link, error } = await supabase
         .from("links")
         .select(
             `
       *,
-      templates (*)
+      templates (*),
+      clinics (clinic_name)
     `
         )
         .eq("unique_code", unique_code)
@@ -32,17 +33,20 @@ export default async function PatientPage({ params }: PageProps) {
         // Fire and forget
     });
 
-    // Calculate days since procedure
+    // Calculate current day (Day 1 = treatment day)
     const procedureDate = new Date(link.procedure_date);
     const today = new Date();
     const diffTime = today.getTime() - procedureDate.getTime();
-    const daysSinceProcedure = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const daysSinceProcedure = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+    const clinicName = (link.clinics as { clinic_name: string } | null)?.clinic_name || "Your Clinic";
 
     return (
         <PatientCareContent
             link={link}
             template={link.templates}
             daysSinceProcedure={daysSinceProcedure}
+            clinicName={clinicName}
         />
     );
 }
@@ -70,5 +74,9 @@ export async function generateMetadata({ params }: PageProps) {
     return {
         title: `${link.patient_name}'s ${templateName} Guide - Postcare`,
         description: `Personalized aftercare instructions for ${link.patient_name}`,
+        robots: {
+            index: false,
+            follow: false,
+        },
     };
 }

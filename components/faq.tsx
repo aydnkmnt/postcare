@@ -9,7 +9,7 @@ const faqs = [
   {
     question: "Do I need any technical skills to use Postcare?",
     answer:
-      "Not at all. If you can send a WhatsApp message, you can use Postcare. Our interface is designed to be simple and intuitive. Most users send their first care link within 2 minutes of signing up.",
+      "Not at allss. If you can send a WhatsApp message, you can use Postcare. Our interface is designed to be simple and intuitive. Most users send their first care link within 2 minutes of signing up.",
   },
   {
     question: "Do credits expire?",

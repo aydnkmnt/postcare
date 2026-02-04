@@ -22,8 +22,8 @@ export function Footer() {
               <span className="text-lg font-bold text-foreground">Postcare</span>
             </a>
             <p className="mt-3 text-sm text-muted-foreground">
-              Post-care instructions platform for aesthetic clinics.
-              Professional patient communication made simple.
+              Post-care instructions and aftercare platform for aesthetic clinics.
+              Send professional patient aftercare guides via a simple link.
             </p>
           </div>
 

@@ -23,9 +23,9 @@ export async function GET() {
             process.env.SUPABASE_SERVICE_ROLE_KEY!
         )
 
-        // Fetch templates and links
+        // Fetch global templates only (clinic_id IS NULL) and links
         const [templatesResult, linksResult] = await Promise.all([
-            supabase.from('templates').select('*').order('name'),
+            supabase.from('templates').select('*').is('clinic_id', null).order('name'),
             supabase.from('links').select('template_id'),
         ])
 

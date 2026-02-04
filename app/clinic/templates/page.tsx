@@ -180,7 +180,7 @@ export default function TemplatesPage() {
                   <Button variant="outline" size="sm" asChild>
                     <Link href={`/clinic/templates/${template.id}`}>
                       <Eye className="size-3 mr-1.5" />
-                      Preview
+                      Edit & Preview
                     </Link>
                   </Button>
                 </div>

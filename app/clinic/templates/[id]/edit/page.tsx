@@ -313,7 +313,9 @@ export default function EditClinicTemplatePage({ params }: PageProps) {
                 return;
             }
 
-            router.push(`/clinic/templates/${templateId}`);
+            // Use the returned template ID (may differ if clone was created)
+            const redirectId = data.template?.id || templateId;
+            router.push(`/clinic/templates/${redirectId}`);
         } catch {
             setError("Network error. Please try again.");
             setIsSubmitting(false);

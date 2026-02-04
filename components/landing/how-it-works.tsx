@@ -32,10 +32,10 @@ export function HowItWorks() {
             Simple Workflow
           </div>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Patient Care in 4 Simple Steps
+            Send Post-Care Instructions in 4 Simple Steps
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Create your own templates, personalize for each patient, and share instantly.
+            Create your own aftercare templates, personalize for each patient, and share instantly.
             No training needed - if you can use WhatsApp, you can use Postcare.
           </p>
         </div>
@@ -251,7 +251,7 @@ export function HowItWorks() {
                 </div>
               </div>
               <p className="mb-5 text-sm text-muted-foreground">
-                Patient opens a professional, mobile-friendly care guide with daily instructions.
+                There's no app. Patients click a link and see a beautiful, mobile-friendly webpage. Works on any phone, any browser.
               </p>
 
               {/* iPhone Mockup */}

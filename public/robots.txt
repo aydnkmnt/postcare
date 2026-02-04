@@ -1,0 +1,25 @@
+# Postcare - Robots.txt
+
+User-agent: *
+
+# Public pages (SEO)
+Allow: /
+Allow: /login
+Allow: /signup
+
+# Patient care pages - private medical content
+Disallow: /p/
+
+# Clinic dashboard - private
+Disallow: /clinic/
+Disallow: /privacy
+Disallow: /terms
+
+# Admin panel - private
+Disallow: /admin/
+
+# API routes
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://postcare.link/sitemap.xml

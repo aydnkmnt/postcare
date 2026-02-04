@@ -47,7 +47,7 @@ export function Pricing() {
             Simple, Transparent Pricing
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Buy credits, use anytime. No monthly fees, no expiration.
+            Buy aftercare link credits, use anytime. No monthly fees, no expiration.
           </p>
         </div>
 

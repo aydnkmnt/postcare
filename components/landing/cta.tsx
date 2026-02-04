@@ -7,10 +7,10 @@ export function CTA() {
     <section className="bg-[#2563EB] py-16 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Start Today - First 50 Links Free
+          Start Sending Post-Care Instructions Today
         </h2>
         <p className="mt-4 text-lg text-white/80">
-          No credit card required. Set up in under 2 minutes.
+          First 50 aftercare links free. No credit card required. Set up in under 2 minutes.
         </p>
         <div className="mt-8">
           <Button
@@ -24,7 +24,7 @@ export function CTA() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-white/80">
           <div className="flex items-center gap-2">
             <Check className="h-4 w-4" />
-            <span>{"500+ clinics trust Postcare"}</span>
+            <span>{"500+ aesthetic clinics trust Postcare"}</span>
           </div>
           <div className="flex items-center gap-2">
             <Check className="h-4 w-4" />

@@ -38,12 +38,14 @@ interface Props {
     link: Link;
     template: Template;
     daysSinceProcedure: number;
+    clinicName: string;
 }
 
 export default function PatientCareContent({
     link,
     template,
     daysSinceProcedure,
+    clinicName,
 }: Props) {
     const [activeTab, setActiveTab] = useState("timeline");
     const content = template.content as unknown as TemplateContent;
@@ -108,7 +110,7 @@ export default function PatientCareContent({
                     </div>
                     <Badge variant="secondary" className="text-xs">
                         <Calendar className="h-3 w-3 mr-1" />
-                        {daysSinceProcedure < 0 ? "Upcoming" : `Day ${daysSinceProcedure}`}
+                        {daysSinceProcedure < 1 ? "Upcoming" : `Day ${daysSinceProcedure}`}
                     </Badge>
                 </div>
             </header>
@@ -123,12 +125,21 @@ export default function PatientCareContent({
                     <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
                         <Clock className="h-4 w-4" />
                         <span>
-                            {daysSinceProcedure < 0
+                            {daysSinceProcedure < 1
                                 ? "Upcoming procedure"
                                 : `Day ${daysSinceProcedure} of ${template.duration_days}`}
                         </span>
                     </div>
                 </div>
+
+                {/* Overview */}
+                {content.overview && (
+                    <Card className="bg-white">
+                        <CardContent className="p-4">
+                            <p className="text-gray-700 leading-relaxed">{content.overview}</p>
+                        </CardContent>
+                    </Card>
+                )}
 
                 {/* Today's Instructions - Highlighted */}
                 {todayPhase && (
@@ -542,14 +553,30 @@ export default function PatientCareContent({
                 )}
 
                 {/* Footer Disclaimer */}
-                <div className="text-center text-xs text-gray-400 pb-8">
-                    <p className="mb-2">
-                        This information is provided as general guidance.
-                    </p>
+                <div className="border-t border-gray-200 pt-6 pb-8 space-y-3 text-center text-xs text-gray-400">
+                    <div className="flex items-start justify-center gap-2">
+                        <AlertTriangle className="h-4 w-4 text-gray-400 shrink-0 mt-0.5" />
+                        <div className="text-left">
+                            <p className="font-medium text-gray-500">Disclaimer</p>
+                            <p className="mt-1">
+                                This information is provided by <span className="text-gray-500">{clinicName}</span> for general guidance only.
+                                It is not medical advice. Contact your clinic with questions or concerns.
+                            </p>
+                        </div>
+                    </div>
                     <p>
-                        Always follow your healthcare provider&apos;s specific instructions.
+                        Postcare.link is a communication platform. We do not provide medical services.
                     </p>
-                    <p className="mt-4">
+                    <div className="flex items-center justify-center gap-3">
+                        <a href="/privacy" className="text-[#2563EB] hover:underline">
+                            Privacy Policy
+                        </a>
+                        <span className="text-gray-300">|</span>
+                        <a href="/terms" className="text-[#2563EB] hover:underline">
+                            Terms of Service
+                        </a>
+                    </div>
+                    <p className="mt-2">
                         Powered by{" "}
                         <a href="/" className="text-[#2563EB] hover:underline">
                             Postcare

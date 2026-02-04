@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 
-// API route to get templates with clinic-specific usage stats
+function getServiceClient() {
+    return createServiceClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+    )
+}
+
+// API route to get templates with clinic-specific overrides merged in
 export async function GET() {
     try {
         const supabase = await createClient()
@@ -22,17 +30,53 @@ export async function GET() {
             return NextResponse.json({ error: 'Clinic not found' }, { status: 404 })
         }
 
-        // Fetch active templates
-        const { data: templates, error } = await supabase
-            .from('templates')
-            .select('id, slug, name, category, duration_days, is_active, created_at')
-            .eq('is_active', true)
-            .order('category')
-            .order('name')
+        const serviceClient = getServiceClient()
 
-        if (error) {
-            console.error('Templates fetch error:', error)
-            return NextResponse.json({ error: 'Failed to fetch templates' }, { status: 500 })
+        // Fetch global templates and clinic's own templates in parallel
+        const [globalResult, clinicResult] = await Promise.all([
+            serviceClient
+                .from('templates')
+                .select('id, slug, name, category, duration_days, is_active, created_at, clinic_id, original_template_id')
+                .is('clinic_id', null)
+                .eq('is_active', true)
+                .order('category')
+                .order('name'),
+            serviceClient
+                .from('templates')
+                .select('id, slug, name, category, duration_days, is_active, created_at, clinic_id, original_template_id')
+                .eq('clinic_id', clinic.id)
+                .eq('is_active', true)
+                .order('category')
+                .order('name'),
+        ])
+
+        const globalTemplates = globalResult.data || []
+        const clinicTemplates = clinicResult.data || []
+
+        // Build a map of clinic overrides: original_template_id -> clinic template
+        const clinicOverrides = new Map<string, typeof clinicTemplates[0]>()
+        const clinicOriginals: typeof clinicTemplates = []
+
+        for (const ct of clinicTemplates) {
+            if (ct.original_template_id) {
+                clinicOverrides.set(ct.original_template_id, ct)
+            } else {
+                clinicOriginals.push(ct)
+            }
+        }
+
+        // Merge: replace global templates with clinic overrides where they exist
+        const mergedTemplates = globalTemplates.map(gt => {
+            const override = clinicOverrides.get(gt.id)
+            if (override) {
+                return { ...override, is_customized: true }
+            }
+            return { ...gt, is_customized: false }
+        })
+
+        // Add clinic-original templates (custom templates, not overrides of globals)
+        for (const ct of clinicOriginals) {
+            mergedTemplates.push({ ...ct, is_customized: true })
         }
 
         // Get link counts per template for this clinic
@@ -48,13 +92,13 @@ export async function GET() {
         })
 
         // Add usage stats to templates
-        const templatesWithStats = (templates || []).map(t => ({
+        const templatesWithStats = mergedTemplates.map(t => ({
             ...t,
             timesSent: usageCounts[t.id] || 0,
         }))
 
         // Get unique categories
-        const categories = [...new Set(templates?.map(t => t.category) || [])]
+        const categories = [...new Set(mergedTemplates.map(t => t.category))]
 
         return NextResponse.json({
             templates: templatesWithStats,
