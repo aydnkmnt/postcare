@@ -41,6 +41,11 @@ export async function POST(request: Request) {
             mode: 'payment',
             payment_method_types: ['card'],
             customer_email: clinic.email,
+            billing_address_collection: 'required',
+            customer_creation: 'always',
+            tax_id_collection: {
+                enabled: true,
+            },
             line_items: [{
                 price_data: {
                     currency: 'usd',
@@ -54,8 +59,19 @@ export async function POST(request: Request) {
             }],
             metadata: {
                 clinic_id: clinic.id,
+                clinic_name: clinic.clinic_name,
                 credits: String(pkg.credits),
                 package_name: packageKey,
+            },
+            invoice_creation: {
+                enabled: true,
+                invoice_data: {
+                    description: `${pkg.name} Package - ${pkg.credits} Credits`,
+                    metadata: {
+                        clinic_id: clinic.id,
+                        clinic_name: clinic.clinic_name,
+                    },
+                },
             },
             success_url: `${appUrl}/clinic?payment=success`,
             cancel_url: `${appUrl}/clinic?payment=cancelled`,
