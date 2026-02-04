@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Heart,
   LayoutDashboard,
   Building2,
   FileText,
@@ -18,6 +17,7 @@ import {
   Shield,
   Loader2,
 } from "lucide-react";
+import { LogoMark, Wordmark } from "@/components/logo";
 import {
   Sidebar,
   SidebarContent,
@@ -126,13 +126,9 @@ export default function AdminLayout({
       <Sidebar>
         <SidebarHeader className="border-b border-border px-4 py-4">
           <Link href="/admin" className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-foreground">
-              <Heart className="size-4 text-background" />
-            </div>
+            <LogoMark />
             <div className="flex flex-col">
-              <span className="text-lg font-semibold text-foreground">
-                Postcare
-              </span>
+              <Wordmark />
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <Shield className="size-3" />
                 Admin Panel

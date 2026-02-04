@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react"
+import { Logo } from "@/components/logo"
 import Link from "next/link"
 
 export default function AuthLayout({
@@ -13,10 +13,7 @@ export default function AuthLayout({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 items-center">
                         <Link href="/" className="flex items-center gap-2">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB]">
-                                <Heart className="h-4 w-4 text-white" />
-                            </div>
-                            <span className="text-lg font-bold text-foreground">Postcare</span>
+                            <Logo />
                         </Link>
                     </div>
                 </div>

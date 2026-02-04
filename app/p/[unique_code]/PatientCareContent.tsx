@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-    Heart,
     Calendar,
     CheckCircle2,
     XCircle,
@@ -26,6 +25,7 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Logo } from "@/components/logo";
 import {
     Link,
     Template,
@@ -103,10 +103,7 @@ export default function PatientCareContent({
             <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
                 <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB]">
-                            <Heart className="h-4 w-4 text-white" />
-                        </div>
-                        <span className="text-lg font-bold text-gray-900">Postcare</span>
+                        <Logo />
                     </div>
                     <Badge variant="secondary" className="text-xs">
                         <Calendar className="h-3 w-3 mr-1" />

@@ -34,7 +34,7 @@ export function Hero() {
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
               End WhatsApp chaos. Create your own aftercare templates, generate a link in 30 seconds,
-              and track when patients read their post-care instructions. Built for aesthetic clinics.
+              and track when patients read their post-care instructions.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link href="/signup">

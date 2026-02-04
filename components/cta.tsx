@@ -6,10 +6,10 @@ export function CTA() {
     <section className="bg-[#2563EB] py-16 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Start Today - First 50 Links Free
+          Start Today
         </h2>
         <p className="mt-4 text-lg text-white/80">
-          No credit card required. Set up in under 2 minutes.
+          Set up in under 2 minutes.
         </p>
         <div className="mt-8">
           <Button

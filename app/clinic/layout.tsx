@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
-  Heart,
   LayoutDashboard,
   FileText,
   Send,
@@ -16,6 +15,7 @@ import {
   Bell,
   ChevronDown,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
 import {
   Sidebar,
   SidebarContent,
@@ -79,12 +79,7 @@ export default function ClinicLayout({
       <Sidebar>
         <SidebarHeader className="border-b border-border px-4 py-4">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary">
-              <Heart className="size-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-semibold text-foreground">
-              Postcare
-            </span>
+            <Logo />
           </Link>
         </SidebarHeader>
 

@@ -1,4 +1,4 @@
-import { Heart, Mail } from "lucide-react"
+import { Heart } from "lucide-react"
 
 const footerLinks = [
   { label: "How It Works", href: "#how-it-works" },
@@ -12,7 +12,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-background py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2">
           {/* Logo & tagline */}
           <div>
             <a href="https://postcare.link" className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export function Footer() {
           </div>
 
           {/* Links */}
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-start justify-end gap-x-6 gap-y-2">
             {footerLinks.map((link) => (
               <a
                 key={link.label}
@@ -38,20 +38,6 @@ export function Footer() {
                 {link.label}
               </a>
             ))}
-          </div>
-
-          {/* Contact */}
-          <div className="space-y-2">
-            <a
-              href="mailto:contact@postcare.link"
-              className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Mail className="h-4 w-4" />
-              contact@postcare.link
-            </a>
-            <p className="text-xs text-muted-foreground">
-              Built for clinics that care about their patients.
-            </p>
           </div>
         </div>
 

@@ -23,7 +23,7 @@ export function Hero() {
                 size="lg"
                 className="bg-[#10B981] text-white hover:bg-[#059669] px-8 py-6 text-base font-semibold shadow-lg"
               >
-                Start Free - 50 Links Free
+                Start Today
               </Button>
               <Button
                 variant="outline"
