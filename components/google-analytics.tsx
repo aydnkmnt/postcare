@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-const GA_ID = "G-14FGYG2WDP"
+const GA_ID = "G-DP742VL0LN"
 const CONSENT_KEY = "cookie-consent"
 
 function loadGA() {
