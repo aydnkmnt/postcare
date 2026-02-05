@@ -1,43 +1,40 @@
 "use client"
 
 import { useEffect } from "react"
+import Script from "next/script"
 
 const GA_ID = "G-DP742VL0LN"
 const CONSENT_KEY = "cookie-consent"
 
-function loadGA() {
-    // Prevent loading twice
-    if (document.getElementById("ga-script")) return
-
-    const script = document.createElement("script")
-    script.id = "ga-script"
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`
-    script.async = true
-    document.head.appendChild(script)
-
-    const inline = document.createElement("script")
-    inline.id = "ga-inline"
-    inline.textContent = `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', '${GA_ID}');
-    `
-    document.head.appendChild(inline)
-}
-
 export function GoogleAnalytics() {
     useEffect(() => {
-        // Load GA if consent already given
-        if (localStorage.getItem(CONSENT_KEY) === "all") {
-            loadGA()
+        // Initialize gtag with default denied consent
+        window.dataLayer = window.dataLayer || []
+        function gtag(...args: unknown[]) {
+            window.dataLayer.push(args)
+        }
+        window.gtag = gtag
+
+        // Default to denied - no tracking until consent
+        gtag("consent", "default", {
+            analytics_storage: "denied",
+        })
+
+        // Check if user already gave consent
+        const consent = localStorage.getItem(CONSENT_KEY)
+        if (consent === "all") {
+            gtag("consent", "update", {
+                analytics_storage: "granted",
+            })
         }
 
         // Listen for consent changes
         function onConsentUpdate() {
-            const consent = localStorage.getItem(CONSENT_KEY)
-            if (consent === "all") {
-                loadGA()
+            const newConsent = localStorage.getItem(CONSENT_KEY)
+            if (newConsent === "all") {
+                gtag("consent", "update", {
+                    analytics_storage: "granted",
+                })
             }
         }
 
@@ -47,5 +44,27 @@ export function GoogleAnalytics() {
         }
     }, [])
 
-    return null
+    return (
+        <>
+            <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+                strategy="afterInteractive"
+            />
+            <Script id="gtag-init" strategy="afterInteractive">
+                {`
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag(){dataLayer.push(arguments);}
+                    gtag('js', new Date());
+                    gtag('config', '${GA_ID}');
+                `}
+            </Script>
+        </>
+    )
+}
+
+declare global {
+    interface Window {
+        dataLayer: unknown[]
+        gtag: (...args: unknown[]) => void
+    }
 }
