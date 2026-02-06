@@ -10,7 +10,7 @@ export function CTA() {
           Start Sending Post-Care Instructions Today
         </h2>
         <p className="mt-4 text-lg text-white/80">
-          First 50 aftercare links free. No credit card required. Set up in under 2 minutes.
+          Set up in under 2 minutes.
         </p>
         <div className="mt-8">
           <Button
