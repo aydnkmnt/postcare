@@ -25,20 +25,11 @@ export const metadata: Metadata = {
     siteName: 'Postcare',
     title: 'Postcare - Post-Care Instructions Platform for Clinics',
     description: 'Send professional post-care instructions to patients. End WhatsApp chaos. Create a link in 30 seconds, send it, track views.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Postcare - Professional Post-Care Instructions Platform',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Postcare - Post-Care Instructions Platform for Clinics',
     description: 'Send professional post-care instructions to patients. End WhatsApp chaos. Create a link in 30 seconds, send it, track views.',
-    images: ['/og-image.png'],
   },
   robots: {
     index: true,
