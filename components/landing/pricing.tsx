@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 
 const plans = [
   {
@@ -102,8 +103,9 @@ export function Pricing() {
                 )}
                 variant={plan.popular ? "default" : "outline"}
                 size="lg"
+                asChild
               >
-                Get Started
+                <Link href="/signup">Get Started</Link>
               </Button>
             </div>
           ))}
